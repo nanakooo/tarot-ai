@@ -1,0 +1,22 @@
+# 牌语 H5 轻量版（当前服务器验证可用：host 网络，直接监听 80）
+# 若改用 Nginx 反代：恢复 ports: "${WEB_PORT:-4173}:3000"，移除 network_mode，
+# 并把 command 的 --port 改回 3000，.env 中 WEB_PORT 改回 4173。
+services:
+  shike:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.lite
+    image: shike-h5:latest
+    container_name: shike-h5
+    restart: unless-stopped
+    network_mode: host
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "80"]
+    env_file: .env
+    environment:
+      TZ: Asia/Shanghai
+      LLM_RATE_LIMIT_PER_HOUR: ${LLM_RATE_LIMIT_PER_HOUR:-120}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

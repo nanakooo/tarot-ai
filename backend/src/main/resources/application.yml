@@ -1,0 +1,19 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: shike-meal-planner
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/shike?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:shike}
+    password: ${DB_PASSWORD:shike123}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    time-zone: Asia/Shanghai
+agent:
+  base-url: ${AGENT_BASE_URL:http://localhost:8000}
+  # 推理型模型单次推荐可能需要 80s+，需大于 Agent 的 LLM_TIMEOUT
+  read-timeout-ms: ${AGENT_READ_TIMEOUT_MS:180000}

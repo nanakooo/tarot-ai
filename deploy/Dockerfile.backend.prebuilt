@@ -1,0 +1,7 @@
+# 直接使用本地已构建好的 Spring Boot fat jar，避免在 1G 服务器上跑 Maven 编译
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+ENV TZ=Asia/Shanghai
+COPY backend/target/meal-planner-1.0.0.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
