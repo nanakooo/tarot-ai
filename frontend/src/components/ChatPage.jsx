@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUp, RotateCcw, Settings2, Sparkles, Square } from 'lucide-react'
 import Brand from './Brand'
 import CardTable from './CardTable'
-import IChingPanel, { HexagramDetails, IChingGalleryButton } from './IChingPanel'
+import IChingPanel, { IChingFace, HexagramDetails, IChingGalleryButton } from './IChingPanel'
 import TarotNumber, { LenormandNumber } from './TarotNumber'
 import { DECK_INFO, SPREAD_OPTIONS, TAROT_LAYOUTS, cardMeaning, cardImage } from '../decks'
 import { QUICK_QUESTIONS, formatTime, hasReadingSpread } from '../chat'
@@ -52,7 +52,7 @@ function DrawnCard({ card, deck, choiceArea }) {
   return (
     <div className={`${cardClass} has-image`} data-choice-area={choiceArea}>
       <div className="drawn-card-inner">
-        <div className="card-image-wrap">
+        {deck === 'iching' ? <IChingFace card={card}/> : <div className="card-image-wrap">
           <img
             className="card-image"
             src={`${import.meta.env.BASE_URL}${image}`}
@@ -63,7 +63,7 @@ function DrawnCard({ card, deck, choiceArea }) {
           <span className="card-position-tag">{card.position}</span>
           {deck === 'tarot' ? <TarotNumber card={card} /> : <LenormandNumber card={card} />}
           {orientation && <span className={`card-orientation ${card.isReversed ? 'reversed' : ''}`}>{orientation}</span>}
-        </div>
+        </div>}
         <div className="card-meta">
           <strong className="card-name">{card.name}</strong>
           <span className="card-en">{card.en}</span>
@@ -84,7 +84,7 @@ function SpreadCard({ message, onInterpret, thinking, animate = false }) {
   if (!spread?.cards?.length) return null
   const isChoice = spread.deck === 'tarot' && spread.count === 5
   return (
-    <div className={`spread-wrap gsap-spread ${spread.deck === "iching" ? "yi-spread" : ""}`} ref={spreadRef}>
+    <div className={`spread-wrap gsap-spread deck-${spread.deck} ${spread.deck === "iching" ? "yi-spread" : ""}`} ref={spreadRef}>
       <div className="spread-head">
         <span className="spread-deck"><Sparkles size={12} />{spread.deckName}</span>
         <span className="spread-label">{spread.spreadLabel}</span>
@@ -124,6 +124,7 @@ export default function ChatPage({
   const inputRef = useRef(null)
   const stickToBottom = useRef(true)
   const draftText = draft?.content || ''
+  const showStarters = messages.length <= 1 && !thinking
   const currentSpreadId = messages.findLast(item => item.kind === 'spread')?.id
   const canFollowUp = hasReadingSpread(messages)
   const isChoice = prefs.deck === 'tarot' && prefs.count === 5
@@ -132,9 +133,14 @@ export default function ChatPage({
   useEffect(() => {
     const element = scrollRef.current
     if (!element) return
+    if (showStarters) {
+      element.scrollTop = 0
+      stickToBottom.current = true
+      return
+    }
     // 流式输出时用户可能正在往上翻旧内容，这时别再把他拽回底部
     if (stickToBottom.current) element.scrollTop = element.scrollHeight
-  }, [messages, thinking, chatError, draftText])
+  }, [messages, thinking, chatError, draftText, showStarters, prefs.deck])
 
   const autoGrow = (element) => {
     if (!element) return
@@ -183,11 +189,10 @@ export default function ChatPage({
 
   const isTarot = prefs.deck === 'tarot'
   const isIChing = prefs.deck === 'iching'
-  const showStarters = messages.length <= 1 && !thinking
 
   return (
     <>
-    <main className={`chat-page ${isIChing ? "yi-page" : ""}`} aria-label="抽牌解读">
+    <main className="chat-page" aria-label="抽牌解读">
       <div className="chat-topbar">
         <Brand compact />
         <h1 className="desktop-page-heading">抽牌解读</h1>
@@ -203,7 +208,7 @@ export default function ChatPage({
         stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 160
       }}>
         {showStarters ? (isIChing ? <IChingPanel onDraw={() => submit("draw")}/> : (
-          <section className="welcome-panel" aria-labelledby="welcome-heading">
+          <section className={`welcome-panel ${isTarot ? 'deck-tarot' : 'deck-lenormand'}`} aria-labelledby="welcome-heading">
             <div className="welcome-copy">
               <h2 id="welcome-heading">此刻，你想问些什么？</h2>
               <p>写下心中的问题，选择牌种与牌阵，亲手抽出属于你的牌。</p>

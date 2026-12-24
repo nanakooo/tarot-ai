@@ -1,0 +1,404 @@
+/* Mystic witch theme — tarot & lenormand only.
+   Layered after ui-polish.css; everything is scoped away from the
+   I Ching light theme (.yi-shell / .yi-table) so it stays untouched. */
+
+.app-shell:not(.yi-shell),
+.table-overlay:not(.yi-table) {
+  --night-0: #0b0817;
+  --night-1: #141024;
+  --night-2: #1d1733;
+  --night-3: #2a2148;
+  --ink: #f3edfa;
+  --ink-soft: #e2daf0;
+  --muted: #b3a8c9;
+  --faint: #8f84a8;
+  --line: #39305a;
+  --line-strong: #4c4176;
+  --glass: #221b3d;
+  --glass-strong: #2c2350;
+  --gold: #e8c784;
+  --gold-bright: #f7e0ad;
+  --gold-soft: rgba(232, 199, 132, .13);
+  --gold-line: #8a6f45;
+  --violet-bright: #cbb8f5;
+  --violet-soft: #2b2153;
+  --violet-line: #4c4176;
+  --shadow-card: 0 10px 30px rgba(5, 3, 14, .5);
+  --mystic-frame: rgba(232, 199, 132, .3);
+  --mystic-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23e8c784' stroke-width='1.1' opacity='.75'%3E%3Cpath d='M2 32 V10 Q2 2 10 2 H32'/%3E%3Cpath d='M6 32 V12 Q6 6 12 6 H32' opacity='.45'/%3E%3Cpath d='M2 22 Q8 20 10 14' opacity='.6'/%3E%3Ccircle cx='10' cy='10' r='1.6' fill='%23e8c784' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --mystic-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23e8c784' stroke-width='1.1' opacity='.75' transform='rotate(180 17 17)'%3E%3Cpath d='M2 32 V10 Q2 2 10 2 H32'/%3E%3Cpath d='M6 32 V12 Q6 6 12 6 H32' opacity='.45'/%3E%3Cpath d='M2 22 Q8 20 10 14' opacity='.6'/%3E%3Ccircle cx='10' cy='10' r='1.6' fill='%23e8c784' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- 夜幕底色：星空纹理 + 紫夜渐变 ---------- */
+html, body { background: #0b0817; }
+body {
+  background-image:
+    radial-gradient(120% 50% at 50% 0%, rgba(63, 42, 130, .35) 0%, transparent 60%),
+    url('/mystic/starfield.webp');
+  background-size: auto, 512px 512px;
+  background-repeat: no-repeat, repeat;
+}
+.app-shell:not(.yi-shell) {
+  background:
+    radial-gradient(120% 42% at 50% 0%, rgba(139, 108, 240, .22) 0%, transparent 62%),
+    radial-gradient(90% 30% at 50% 100%, rgba(232, 199, 132, .08) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(26, 17, 56, .94) 0%, rgba(17, 11, 39, .96) 44%, rgba(11, 8, 23, .98) 100%),
+    url('/mystic/starfield.webp');
+  background-size: auto, auto, auto, 512px 512px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  box-shadow: 0 0 0 1px rgba(232, 199, 132, .12), 0 0 90px rgba(0, 0, 0, .6);
+}
+/* 重新点亮星点，并让它们缓慢闪烁 */
+.app-shell:not(.yi-shell).gsap-app::before {
+  display: block;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 9%, rgba(255, 255, 255, .8), transparent),
+    radial-gradient(1px 1px at 32% 5%, rgba(255, 255, 255, .55), transparent),
+    radial-gradient(1.6px 1.6px at 58% 12%, rgba(247, 224, 173, .75), transparent),
+    radial-gradient(1px 1px at 79% 7%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(1.3px 1.3px at 92% 21%, rgba(255, 255, 255, .55), transparent),
+    radial-gradient(1px 1px at 7% 34%, rgba(255, 255, 255, .4), transparent),
+    radial-gradient(1.5px 1.5px at 88% 46%, rgba(247, 224, 173, .5), transparent),
+    radial-gradient(1px 1px at 22% 62%, rgba(255, 255, 255, .38), transparent),
+    radial-gradient(1.2px 1.2px at 70% 74%, rgba(255, 255, 255, .32), transparent);
+  background-repeat: no-repeat;
+  animation: mystic-twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes mystic-twinkle { from { opacity: .45; } to { opacity: 1; } }
+
+/* ---------- 品牌与顶栏 ---------- */
+.app-shell:not(.yi-shell) .brand-mark {
+  background: linear-gradient(140deg, #fbeac2 0%, #e8c784 42%, #b5813a 100%);
+  color: #26183f;
+  border-radius: 12px 12px 12px 4px;
+  transform: rotate(-4deg);
+  box-shadow: 0 5px 16px rgba(232, 199, 132, .34), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.app-shell:not(.yi-shell) .brand-mark svg { transform: rotate(4deg); }
+.app-shell:not(.yi-shell) .brand-name {
+  font-family: var(--font-serif);
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, #fdf2d3 0%, #e8c784 52%, #c89a52 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.app-shell:not(.yi-shell) .chat-topbar {
+  background: linear-gradient(180deg, rgba(26, 17, 56, .9), rgba(20, 16, 36, .75));
+  border-bottom: 1px solid rgba(232, 199, 132, .16);
+}
+.app-shell:not(.yi-shell) .chat-icon-button,
+.app-shell:not(.yi-shell) .profile-dot {
+  background: var(--glass);
+  border-color: var(--line-strong);
+  color: var(--gold-bright);
+}
+.app-shell:not(.yi-shell) .chat-icon-button:hover,
+.app-shell:not(.yi-shell) .profile-dot:hover { border-color: var(--gold-line); background: var(--glass-strong); }
+
+/* ---------- 欢迎页：女巫插画横幅 + 鎏金画框 ---------- */
+.app-shell:not(.yi-shell) .welcome-panel {
+  position: relative;
+  border: 1px solid var(--mystic-frame);
+  background:
+    linear-gradient(90deg, rgba(13, 9, 30, .94) 0%, rgba(13, 9, 30, .72) 34%, rgba(13, 9, 30, .18) 68%, rgba(13, 9, 30, .3) 100%),
+    url('/mystic/hero-witch.webp') right center / cover no-repeat,
+    var(--night-2);
+  box-shadow: var(--shadow-card), inset 0 0 60px rgba(11, 8, 23, .5);
+}
+.app-shell:not(.yi-shell) .welcome-panel::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(232, 199, 132, .22);
+  border-radius: 14px;
+  pointer-events: none;
+  background:
+    var(--mystic-corner) left top / 34px 34px no-repeat,
+    var(--mystic-corner-br) right bottom / 34px 34px no-repeat;
+}
+.app-shell:not(.yi-shell) .welcome-copy h2 {
+  color: var(--gold-bright);
+  letter-spacing: 1.5px;
+  text-shadow: 0 2px 18px rgba(11, 8, 23, .9);
+}
+.app-shell:not(.yi-shell) .welcome-copy p { color: var(--ink-soft); text-shadow: 0 1px 10px rgba(11, 8, 23, .9); }
+.app-shell:not(.yi-shell) .welcome-card {
+  border-color: rgba(240, 214, 160, .8);
+  box-shadow: 0 10px 24px rgba(5, 3, 14, .75), 0 0 18px rgba(232, 199, 132, .22);
+}
+
+/* ---------- 金色按钮 ---------- */
+.app-shell:not(.yi-shell) .primary-button,
+.app-shell:not(.yi-shell) .draw-button,
+.table-overlay:not(.yi-table) .primary-button {
+  background: linear-gradient(135deg, #f8e3b0 0%, #e8c784 46%, #c79a4c 100%);
+  color: #2a1c3f;
+  border: 1px solid rgba(255, 236, 190, .55);
+  box-shadow: 0 4px 18px rgba(232, 199, 132, .28), inset 0 1px 0 rgba(255, 255, 255, .5);
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+.app-shell:not(.yi-shell) .primary-button:hover:not(:disabled),
+.app-shell:not(.yi-shell) .draw-button:hover:not(:disabled),
+.table-overlay:not(.yi-table) .primary-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fdf0c9 0%, #f1d49a 46%, #d4a95c 100%);
+  box-shadow: 0 6px 24px rgba(232, 199, 132, .42), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+.app-shell:not(.yi-shell) .secondary-button,
+.table-overlay:not(.yi-table) .secondary-button {
+  background: var(--glass);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-bright);
+}
+.app-shell:not(.yi-shell) .secondary-button:hover:not(:disabled),
+.table-overlay:not(.yi-table) .secondary-button:hover:not(:disabled) { background: var(--glass-strong); border-color: var(--gold); }
+.app-shell:not(.yi-shell) .ghost-button,
+.table-overlay:not(.yi-table) .ghost-button { color: var(--muted); border-color: var(--line-strong); }
+.app-shell:not(.yi-shell) .ghost-button:hover:not(:disabled),
+.table-overlay:not(.yi-table) .ghost-button:hover:not(:disabled) { color: var(--gold-bright); border-color: var(--gold-line); }
+
+/* ---------- 快捷提问 ---------- */
+.app-shell:not(.yi-shell) .quick-starters h2 { color: var(--gold); font-family: var(--font-serif); letter-spacing: 1px; }
+.app-shell:not(.yi-shell) .quick-chips button {
+  background: linear-gradient(160deg, rgba(43, 33, 83, .55), rgba(26, 19, 52, .75));
+  border-color: var(--line);
+}
+.app-shell:not(.yi-shell) .quick-chips button::before {
+  content: '✦';
+  flex-shrink: 0;
+  margin-right: 2px;
+  color: var(--gold);
+  font-size: 11px;
+  opacity: .8;
+}
+.app-shell:not(.yi-shell) .quick-chips button span { flex: 1 1 auto; }
+.app-shell:not(.yi-shell) .quick-chips button:hover {
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+  color: var(--gold-bright);
+  box-shadow: 0 0 16px rgba(232, 199, 132, .12);
+}
+
+/* ---------- 聊天气泡 ---------- */
+.app-shell:not(.yi-shell) .chat-avatar {
+  background: linear-gradient(140deg, #fbeac2, #e8c784 50%, #b5813a);
+  color: #26183f;
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(232, 199, 132, .35);
+}
+.app-shell:not(.yi-shell) .chat-bubble {
+  background: linear-gradient(160deg, #241b45 0%, #1a1334 100%);
+  border-color: var(--line);
+  box-shadow: 0 4px 16px rgba(5, 3, 14, .35);
+}
+.app-shell:not(.yi-shell) .chat-row.user .chat-bubble {
+  background: linear-gradient(150deg, #5b3fa8 0%, #46308c 55%, #37266e 100%);
+  border-color: rgba(180, 156, 255, .35);
+  color: #f5f0ff;
+}
+
+/* ---------- 输入区 ---------- */
+.app-shell:not(.yi-shell) .chat-composer {
+  background: linear-gradient(180deg, #221a41 0%, #191233 100%);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(232, 199, 132, .1);
+}
+.app-shell:not(.yi-shell) .seg-group { background: rgba(11, 8, 23, .8); border: 1px solid var(--line); }
+.app-shell:not(.yi-shell) .seg-group button.active {
+  background: linear-gradient(135deg, #f8e3b0, #e8c784 50%, #c79a4c);
+  color: #2a1c3f;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(232, 199, 132, .3);
+}
+.app-shell:not(.yi-shell) .composer-box,
+.app-shell:not(.yi-shell) .composer-box:focus-within { background: rgba(11, 8, 23, .8); border-color: var(--line); }
+.app-shell:not(.yi-shell) .composer-box:focus-within { border-color: var(--gold-line); box-shadow: 0 0 0 1px rgba(232, 199, 132, .2); }
+.app-shell:not(.yi-shell) .layout-select { background: rgba(11, 8, 23, .8); border-color: var(--line); color: var(--ink-soft); }
+.app-shell:not(.yi-shell) .reversed-toggle.on { color: var(--gold-bright); border-color: var(--gold-line); background: var(--gold-soft); }
+.app-shell:not(.yi-shell) .send-button { background: var(--glass); border-color: var(--line-strong); color: var(--gold-bright); }
+.app-shell:not(.yi-shell) .send-button:not(:disabled):hover { background: var(--gold-soft); border-color: var(--gold-line); }
+
+/* ---------- 底部 / 侧边导航 ---------- */
+.app-shell:not(.yi-shell) .bottom-nav {
+  background: rgba(16, 11, 34, .94);
+  border-top: 1px solid rgba(232, 199, 132, .18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.app-shell:not(.yi-shell) .bottom-nav button.active { color: var(--gold-bright); }
+.app-shell:not(.yi-shell) .bottom-nav button.active > span { background: var(--gold-soft); box-shadow: 0 0 12px rgba(232, 199, 132, .18); }
+
+/* ---------- 牌组消息：鎏金牌盒 ---------- */
+.app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread) {
+  background:
+    linear-gradient(165deg, rgba(47, 33, 92, .72) 0%, rgba(26, 18, 54, .92) 58%, rgba(20, 14, 42, .95) 100%);
+  border: 1px solid var(--mystic-frame);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread)::before {
+  display: block;
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 28px;
+  right: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 199, 132, .75), transparent);
+  pointer-events: none;
+}
+.app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread)::after {
+  content: '✦';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(232, 199, 132, .7);
+  pointer-events: none;
+}
+.app-shell:not(.yi-shell) .spread-deck { border-radius: 999px; }
+.app-shell:not(.yi-shell) .spread-label { border-radius: 999px; color: var(--violet-bright); background: var(--violet-soft); border-color: var(--violet-line); }
+.app-shell:not(.yi-shell) .spread-question { color: #f1e6ff; border-left-color: rgba(232, 199, 132, .55); }
+.app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread) .card-meta { background: rgba(17, 12, 36, .72); }
+.app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread) .drawn-card.has-image .drawn-card-inner {
+  border-color: rgba(232, 199, 132, .5);
+  border-radius: 12px;
+  background: var(--night-2);
+  box-shadow: 0 8px 20px rgba(5, 3, 14, .5);
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread) .drawn-card.has-image .drawn-card-inner { transition: transform .25s ease, box-shadow .25s ease; }
+  .app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread) .drawn-card.has-image:hover .drawn-card-inner {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(5, 3, 14, .6), 0 0 18px rgba(232, 199, 132, .22);
+  }
+}
+.app-shell:not(.yi-shell) .spread-interpret {
+  background: linear-gradient(135deg, #f8e3b0 0%, #e8c784 46%, #c79a4c 100%);
+  color: #2a1c3f;
+  border: 1px solid rgba(255, 236, 190, .55);
+  box-shadow: 0 4px 18px rgba(232, 199, 132, .28);
+  font-weight: 700;
+}
+
+/* ---------- 解读报告 ---------- */
+.app-shell:not(.yi-shell) .reading-report:not(.yi-report) {
+  background: linear-gradient(160deg, rgba(47, 31, 82, .94), rgba(20, 14, 41, .97) 42%);
+  border-color: var(--mystic-frame);
+  box-shadow: var(--shadow-card);
+}
+.app-shell:not(.yi-shell) .reading-report:not(.yi-report) .report-emblem {
+  background: linear-gradient(140deg, #fbeac2, #e8c784 50%, #b5813a);
+  color: #26183f;
+  border-color: rgba(255, 236, 190, .5);
+  box-shadow: 0 0 16px rgba(232, 199, 132, .3);
+}
+.app-shell:not(.yi-shell) .reading-report:not(.yi-report) .report-overview { background: var(--gold-soft); border-color: var(--gold-line); }
+.app-shell:not(.yi-shell) .reading-report:not(.yi-report) .report-card-reading { background: rgba(20, 14, 44, .6); border-color: var(--line); }
+.app-shell:not(.yi-shell) .reading-report:not(.yi-report) .report-reflection { background: rgba(20, 14, 44, .6); border-color: var(--line); }
+
+/* ---------- 记录 / 设置页 ---------- */
+.app-shell:not(.yi-shell) .page-title h1 { font-family: var(--font-serif); color: var(--gold-bright); letter-spacing: 2px; }
+.app-shell:not(.yi-shell) .form-section,
+.app-shell:not(.yi-shell) .profile-summary,
+.app-shell:not(.yi-shell) .account-section,
+.app-shell:not(.yi-shell) .history-card,
+.app-shell:not(.yi-shell) .history-empty {
+  background: linear-gradient(165deg, rgba(38, 28, 72, .6), rgba(22, 16, 44, .85));
+  border-color: var(--line);
+}
+.app-shell:not(.yi-shell) .toast { border: 1px solid var(--gold-line); }
+
+/* ---------- 抽牌桌：占卜室内景插画 ---------- */
+.table-overlay:not(.yi-table) { background: rgba(6, 4, 16, .82); }
+.table-overlay:not(.yi-table) .table-sheet {
+  background:
+    linear-gradient(180deg, rgba(13, 9, 30, .5) 0%, rgba(13, 9, 30, .66) 46%, rgba(10, 7, 24, .9) 100%),
+    url('/mystic/table-chamber.webp') center / cover no-repeat,
+    #141024;
+  box-shadow: 0 0 80px rgba(3, 2, 12, .7);
+}
+.table-overlay:not(.yi-table) .table-sheet::before { opacity: .5; animation: mystic-twinkle 6s ease-in-out infinite alternate; }
+.table-overlay:not(.yi-table) .table-sheet::after { opacity: 1; }
+.table-overlay:not(.yi-table) .table-title h2 { color: var(--gold-bright); letter-spacing: 2px; text-shadow: 0 2px 14px rgba(11, 8, 23, .9); }
+.table-overlay:not(.yi-table) .table-title p { color: var(--muted); }
+.table-overlay:not(.yi-table) .table-close { background: rgba(20, 14, 44, .7); border-color: var(--line-strong); color: var(--gold-bright); }
+.table-overlay:not(.yi-table) .table-progress {
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-bright);
+  box-shadow: 0 0 12px rgba(232, 199, 132, .18);
+}
+.table-overlay:not(.yi-table) .table-hint { color: var(--ink-soft); text-shadow: 0 1px 8px rgba(11, 8, 23, .9); }
+.table-overlay:not(.yi-table) .table-question { color: #f1e6ff; }
+.table-overlay:not(.yi-table) .table-slot {
+  background: rgba(17, 12, 36, .58);
+  border-color: rgba(232, 199, 132, .35);
+  box-shadow: inset 0 0 18px rgba(11, 8, 23, .5);
+}
+.table-overlay:not(.yi-table) .table-slot-label { color: var(--muted); }
+.table-overlay:not(.yi-table) .table-slot.filled {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(232, 199, 132, .3);
+}
+.table-overlay:not(.yi-table) .table-fan-btn {
+  background: rgba(20, 14, 44, .72);
+  border-color: var(--line-strong);
+  color: var(--gold-bright);
+}
+.table-overlay:not(.yi-table) .table-fan-btn:hover:not(:disabled) { border-color: var(--gold-line); background: rgba(34, 27, 61, .85); }
+.table-overlay:not(.yi-table) .table-result-text { color: var(--ink); }
+.table-overlay:not(.yi-table) .table-result-text strong { color: var(--gold-bright); }
+
+/* 华丽牌背：塔罗 / 雷诺曼各一款插画 */
+.table-overlay:not(.yi-table) .table-backface {
+  background: url('/mystic/back-tarot.webp') center / cover no-repeat, #1a1233;
+  border: 1px solid rgba(240, 214, 160, .85);
+  box-shadow: inset 0 0 0 1px rgba(11, 8, 23, .6), 0 3px 10px rgba(3, 2, 12, .55);
+}
+.table-overlay:not(.yi-table).deck-lenormand .table-backface {
+  background-image: url('/mystic/back-lenormand.webp'), linear-gradient(#161230, #161230);
+}
+.table-overlay:not(.yi-table) .table-backface::before { display: none; }
+.table-overlay:not(.yi-table) .table-back-symbol { display: none; }
+.table-overlay:not(.yi-table) .table-backface .table-back-number {
+  top: 4px;
+  left: 4px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(11, 8, 23, .78);
+  border: 1px solid rgba(232, 199, 132, .55);
+  color: var(--gold-bright);
+  text-shadow: none;
+}
+.table-overlay:not(.yi-table) .table-fan-lift.is-lifted .table-backface {
+  box-shadow: 0 10px 26px rgba(3, 2, 12, .7), 0 0 22px rgba(232, 199, 132, .4);
+}
+.table-overlay:not(.yi-table) .table-frontface { background: #1a1233; }
+.table-overlay:not(.yi-table) .table-fly-inner .table-backface { box-shadow: 0 8px 22px rgba(3, 2, 12, .6); }
+
+/* 保存弹层跟随夜色 */
+.table-overlay:not(.yi-table) .save-sheet { background: linear-gradient(180deg, #221a41, #191233); border: 1px solid var(--line-strong); }
+
+/* ---------- 桌面端 ---------- */
+@media (min-width: 960px) {
+  .app-shell:not(.yi-shell).gsap-app { border-inline-color: rgba(232, 199, 132, .16); }
+  .app-shell:not(.yi-shell) .gsap-app .bottom-nav,
+  .app-shell:not(.yi-shell).gsap-app .bottom-nav {
+    background: rgba(13, 9, 28, .92);
+    border-right: 1px solid rgba(232, 199, 132, .16);
+  }
+  .app-shell:not(.yi-shell) .bottom-nav button.active { background: var(--gold-soft); }
+  .app-shell:not(.yi-shell) .desktop-page-heading { font-family: var(--font-serif); color: var(--gold-bright); letter-spacing: 2px; }
+}
+
+/* ---------- 动效偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:not(.yi-shell).gsap-app::before,
+  .table-overlay:not(.yi-table) .table-sheet::before { animation: none; }
+  .app-shell:not(.yi-shell) .spread-wrap:not(.yi-spread) .drawn-card.has-image .drawn-card-inner { transition: none; }
+}

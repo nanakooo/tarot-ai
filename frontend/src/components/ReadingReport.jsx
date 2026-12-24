@@ -7,7 +7,14 @@ import { orientationLabel } from '../report'
 import { formatTime } from '../chat'
 import { gsap, useGSAP, prefersReducedMotion } from '../motion'
 
-function CardReading({ card, deck }) {
+function BrushText({ text, animate }) {
+  if (!animate) return text
+  const chars = Array.from(text)
+  return chars.map((char, index) => <span className="yi-brush" key={index}
+    style={{ animationDelay: Math.min(3 / chars.length, .035) * index + 's' }}>{char}</span>)
+}
+
+function CardReading({ card, deck, animate }) {
   const original = DECKS[deck]?.find(item => item.id === card.cardId)
   const orientation = orientationLabel(card.orientation)
   const [failedImage, setFailedImage] = useState('')
@@ -19,7 +26,7 @@ function CardReading({ card, deck }) {
     <div className="report-card-content">
       <p className="report-position">{card.position}</p>
       <h4>{card.name}{orientation && <span className={`report-orientation ${card.orientation}`}>{orientation}</span>}</h4>
-      {deck === "iching" && <HexagramDetails card={{id:card.cardId}}/>}<p className="report-prose">{card.interpretation}</p>
+      {deck === "iching" && <HexagramDetails card={{id:card.cardId}}/>}<p className="report-prose"><BrushText text={card.interpretation} animate={animate}/></p>
     </div>
   </div>
 }
@@ -27,6 +34,7 @@ function CardReading({ card, deck }) {
 /** 已验收的数据独立展示为报告，普通对话和旧记录仍使用原有聊天气泡。 */
 export default function ReadingReport({ message, onFollowUp, animate = false }) {
   const { report, content, at } = message
+  const write = animate && report.deck === "iching"
   const [copyState, setCopyState] = useState('')
   const reportRef = useRef(null)
   // Reveal the validated, complete report by section, not by splitting its text.
@@ -64,21 +72,21 @@ export default function ReadingReport({ message, onFollowUp, animate = false }) 
     {copyState && <p className="report-copy-status" role="status">{copyState}</p>}
     {report.question && <div className="report-question"><span>本次问题</span><p>{report.question}</p></div>}
     <section className="report-overview">
-      <h3><Sparkles size={17} />核心解读</h3><p className="report-prose">{report.overview}</p>
+      <h3><Sparkles size={17} />核心解读</h3><p className="report-prose"><BrushText text={report.overview} animate={write}/></p>
     </section>
     <section className="report-section">
       <h3><BookOpen size={17} />{report.cards.length === 1 ? '牌面解析' : '逐张解析'}</h3>
-      <div className="report-card-list">{report.cards.map(card => <CardReading key={card.cardId} card={card} deck={report.deck} />)}</div>
+      <div className="report-card-list">{report.cards.map(card => <CardReading animate={write} key={card.cardId} card={card} deck={report.deck} />)}</div>
     </section>
     {report.synthesis && <section className="report-section">
-      <h3><Compass size={17} />{report.layout === 'choice' ? 'A / B 对照与建议' : report.cards.length > 1 ? '牌面联系' : report.synthesisKind === 'reality' ? '现实变量' : '主题联系'}</h3><p className="report-prose">{report.synthesis}</p>
+      <h3><Compass size={17} />{report.layout === 'choice' ? 'A / B 对照与建议' : report.cards.length > 1 ? '牌面联系' : report.synthesisKind === 'reality' ? '现实变量' : '主题联系'}</h3><p className="report-prose"><BrushText text={report.synthesis} animate={write}/></p>
     </section>}
     <section className="report-section report-actions">
       <h3><Check size={17} />行动建议</h3>
       <ul>{report.actions.map((action, i) => <li key={i}><span aria-hidden="true"><Check size={14} /></span>{action}</li>)}</ul>
     </section>
     <section className="report-reflection">
-      <h3><MessageCircle size={17} />留给你的问题</h3><p className="report-prose">{report.reflection}</p>
+      <h3><MessageCircle size={17} />留给你的问题</h3><p className="report-prose"><BrushText text={report.reflection} animate={write}/></p>
       {onFollowUp && <button type="button" className="report-followup" onClick={() => onFollowUp(report.reflection)}>围绕这个问题继续聊 <span aria-hidden="true">→</span></button>}
     </section>
   </article>

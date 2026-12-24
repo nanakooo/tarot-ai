@@ -18,7 +18,8 @@ files = [
     'backend/Dockerfile', 'backend/.dockerignore', 'backend/pom.xml',
     'deploy/.env.example', 'deploy/Dockerfile.lite', 'deploy/docker-compose.yml',
     'deploy/docker-compose.full.yml', 'deploy/deploy.sh', 'deploy/update.sh',
-    'deploy/make-update.sh', 'deploy/README.md', 'deploy/kb_schema_seed.sql', 'deploy/kb_supplement.sql', 'deploy/kb_iching.sql',
+    'deploy/make-update.sh', 'deploy/README.md', 'deploy/bt-http.conf', 'deploy/bt-site.conf',
+    'deploy/kb_schema_seed.sql', 'deploy/kb_supplement.sql', 'deploy/kb_iching.sql',
 ]
 for name in ('agent/app', 'frontend/src', 'frontend/public', 'backend/src'):
     files += [p.relative_to(root).as_posix() for p in (root / name).rglob('*')

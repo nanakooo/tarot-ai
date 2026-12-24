@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Download, RefreshCw, Sparkles, X } from 'lucide-react'
 import { DECK_INFO, buildSpread, cardMeaning, positionsFor, shuffleDeck, spreadLabel } from '../decks'
+import { IChingFace } from './IChingPanel'
 import SaveSheet from './SaveSheet'
 import ChoiceBranches from './ChoiceBranches'
 import { CHOICE_CELLS } from '../choiceLayout'
@@ -26,6 +27,7 @@ function CardBackFace({ number }) {
 
 function CardFrontFace({ card, deckKey }) {
   const [failedImage, setFailedImage] = useState('')
+  if (deckKey === 'iching') return <div className="table-frontface"><IChingFace card={card}/></div>
   if (card.image && failedImage !== card.image) {
     return (
       <div className={`table-frontface ${card.isReversed ? 'is-reversed' : ''}`}>
@@ -97,8 +99,9 @@ export default function CardTable({
   const movedRef = useRef(false)
   const flightRef = useRef(null)
   useModalDialog(tableRef)
+  const isYi = deckKey === 'iching'
   const pageCount = Math.ceil(deck.length / FAN_VISIBLE)
-  const { center: fanCenter, cards: fanCards } = fanPage(deck, taken, FAN_VISIBLE, fan.offset, fan.page)
+  const { center: fanCenter, cards: fanCards } = fanPage(deck, taken, isYi ? deck.length : FAN_VISIBLE, fan.offset, fan.page)
 
   // A single completion commits all selected cards exactly once.
   const finishFlight = (batch) => {
@@ -113,7 +116,8 @@ export default function CardTable({
   useGSAP(() => {
     const fan = fanRef.current
     const release = () => { shuffleLock.current = false; setShuffling(false) }
-    if (!fan || prefersReducedMotion()) { release(); return }
+    if (isYi && fan) fan.scrollLeft = 0
+    if (isYi || !fan || prefersReducedMotion()) { release(); return }
     const cards = [...fan.querySelectorAll('.table-fan-motion')]
     if (!cards.length) { release(); return }
     const rects = cards.map(node => node.getBoundingClientRect())
@@ -212,6 +216,14 @@ export default function CardTable({
     if (shuffleLock.current || flightRef.current) return
     movedRef.current = false
     setLifted(null)
+    if (isYi) {
+      const row = fanRef.current
+      const end = row.scrollWidth - row.clientWidth
+      const next = row.scrollLeft + direction * row.clientWidth * .8
+      const left = direction > 0 && row.scrollLeft >= end - 1 ? 0 : direction < 0 && row.scrollLeft <= 1 ? end : next
+      row.scrollTo({ left, behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+      return
+    }
     setFan((old) => ({ ...old, page: (old.page + direction + pageCount) % pageCount }))
   }
 
@@ -240,6 +252,7 @@ export default function CardTable({
     if (shuffleLock.current || flightRef.current || done) return
     // 新一次按压开始：上一次拖动留下的标记作废，这次点牌才算数
     movedRef.current = false
+    if (isYi) return
     dragRef.current = { x: event.clientX, offset: fanCenter, moved: false }
   }
   const onPointerMove = (event) => {
@@ -267,10 +280,11 @@ export default function CardTable({
       ? '正在翻面…'
       : lifted !== null
         ? '再点一次，把它抽出来并翻面'
+        : isYi ? `左右滑动选卦 · 还需取 ${size - drawn.length} 张`
         : `牌背都排好了，点一张你想抽的（还要抽 ${size - drawn.length} 张）`
 
   return (
-    <dialog ref={tableRef} className={`table-overlay gsap-table ${deckKey === "iching" ? "yi-table" : ""} ${size === 5 ? `choice-table ${done ? 'choice-table-done' : ''}` : ''}`} aria-busy={shuffling || !!flying} aria-label="自己抽牌" onCancel={event => { event.preventDefault(); closeTable() }}>
+    <dialog ref={tableRef} className={`table-overlay gsap-table deck-${deckKey} ${deckKey === "iching" ? "yi-table" : ""} ${size === 5 ? `choice-table ${done ? 'choice-table-done' : ''}` : ''}`} aria-busy={shuffling || !!flying} aria-label="自己抽牌" onCancel={event => { event.preventDefault(); closeTable() }}>
       <div className="table-sheet">
         <header className="table-top">
           <button type="button" className="table-close" onClick={closeTable} aria-label="关闭牌桌"><X size={17} /></button>
@@ -326,7 +340,7 @@ export default function CardTable({
           )}
         </div>
 
-        <div className="table-fan-wrap">
+        {!(isYi && done) && <div className="table-fan-wrap">
           <button
             type="button"
             className="table-fan-btn left"
@@ -346,7 +360,7 @@ export default function CardTable({
           >
             {fanCards.map(({ card, index, delta }) => {
               const isLifted = lifted === index
-              const angle = delta * FAN_STEP
+              const angle = isYi ? 0 : delta * FAN_STEP
               const edge = Math.abs(delta) - (FAN_HALF - 2)
               const opacity = isLifted || cardBackNumber(deckKey, index) != null ? 1 : Math.max(0.3, 1 - Math.max(0, edge) * 0.35)
               return (
@@ -356,7 +370,7 @@ export default function CardTable({
                   className="table-fan-card"
                   disabled={done || shuffling || !!flying}
                   data-angle={isLifted ? angle * 0.35 : angle}
-                  style={{
+                  style={isYi ? undefined : {
                     transform: `rotate(${isLifted ? angle * 0.35 : angle}deg)`,
                     zIndex: isLifted ? 400 : 10 + Math.round((delta + FAN_HALF) * 10),
                     opacity,
@@ -364,11 +378,14 @@ export default function CardTable({
                   onClick={() => tap(index)}
                   aria-label={`第 ${index + 1} 张牌背`}
                 >
-                  <FanMotion
+                  {isYi ? <span className={`yi-back-lift ${isLifted ? 'is-lifted' : ''}`}
+                    ref={node => { if (node) cardRefs.current[index] = node; else delete cardRefs.current[index] }}>
+                    <CardBackFace/>
+                  </span> : <FanMotion
                     number={cardBackNumber(deckKey, index)}
                     isLifted={isLifted} disabled={shuffling || !!flying || dragging || done}
                     cardRef={(node) => { if (node) cardRefs.current[index] = node; else delete cardRefs.current[index] }}
-                  />
+                  />}
                 </button>
               )
             })}
@@ -381,12 +398,13 @@ export default function CardTable({
             disabled={done || shuffling || !!flying}
             aria-label="下一组牌"
           ><ChevronRight size={18} /></button>
-        </div>
+        </div>}
       </div>
 
       {flying && <div className="table-flight-layer" ref={flightLayerRef} aria-hidden="true">
         {flying.items.map(({ card, index, to }) => (
           <div key={card.id} className="table-fly" style={{ left: to.left, top: to.top, width: to.width, height: to.height }}>
+            {isYi && <span className="yi-petals">{Array.from({length: 8}, (_, i) => <i key={i} style={{'--petal': i}}/>)}</span>}
             <div className="table-fly-inner">
               <CardBackFace number={cardBackNumber(deckKey, index)} />
               <CardFrontFace card={card} deckKey={deckKey} />

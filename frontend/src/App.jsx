@@ -211,12 +211,13 @@ export default function App() {
     gsap.fromTo(page, { opacity: 0 }, { opacity: 1, duration: .2, ease: 'power2.out', clearProps: 'opacity' })
   }, { scope: appRef, dependencies: [activeTab, stage, Boolean(profile), Boolean(loadError)], revertOnUpdate: true })
 
-  if (stage === 'boot') return <div className="app-shell startup"><Brand /><PageLoading label="正在准备牌桌…" /></div>
-  if (loading && !profile) return <div className="app-shell startup"><Brand /><PageLoading /></div>
-  if (loadError) return <div className="app-shell startup"><Brand /><div className="startup-error"><h1>暂时打不开牌语</h1><p>{loadError}</p><button className="primary-button" onClick={initialize}><RefreshCw size={18} />重新连接</button></div></div>
+  const themeClass = prefs.deck === 'iching' ? ' yi-shell' : ''
+  if (stage === 'boot') return <div className={`app-shell startup${themeClass}`}><Brand /><PageLoading label="正在准备牌桌…" /></div>
+  if (loading && !profile) return <div className={`app-shell startup${themeClass}`}><Brand /><PageLoading /></div>
+  if (loadError) return <div className={`app-shell startup${themeClass}`}><Brand /><div className="startup-error"><h1>暂时打不开牌语</h1><p>{loadError}</p><button className="primary-button" onClick={initialize}><RefreshCw size={18} />重新连接</button></div></div>
 
   return (
-    <div ref={appRef} className={`app-shell gsap-app ${prefs.deck === "iching" ? "yi-shell" : ""}`}>
+    <div ref={appRef} className={`app-shell gsap-app${themeClass}`}>
       <nav className="bottom-nav" aria-label="主导航">
         <div className="desktop-nav-brand"><Brand compact /></div>
         {[['chat', '抽牌解读', MessageCircle], ['history', '占卜记录', BookOpen], ['profile', '设置', Settings2]].map(([value, label, Icon]) => (

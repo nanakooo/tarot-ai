@@ -1,51 +1,82 @@
-/* 易经是独立配色体系；不覆盖塔罗、雷诺曼的原有暗色主题。 */
+/* 易经主题与易经历史内容共用纸色、墨色和朱砂色。 */
 .yi-shell, .yi-table, .yi-gallery-dialog, .yi-spread, .yi-report {
-  --night-0:#ded8c8; --night-1:#f5efe2; --night-2:#eee5d2; --night-3:#e0d5bd;
-  --ink:#26332e; --ink-soft:#37453d; --muted:#59675b; --faint:#657166;
+  color-scheme:light;
+  --jade:#2E6E65; --jade-light:#4A8C7F; --gilt:#C9A86A;
+  --brush: "LXGW WenKai", STKaiti, KaiTi, "Noto Serif SC", serif;
+  --night-0:#ded8c8; --night-1:#F7F3E9; --night-2:#eee5d2; --night-3:#e0d5bd;
+  --ink:#2B2B2B; --ink-soft:#37453d; --muted:#4e5c51; --faint:#505e53;
   --line:#cfc2a8; --line-strong:#b8a88b; --glass:#f6efe1; --glass-strong:#e7dbc5;
-  --gold:#9c402e; --gold-bright:#8f392b; --gold-soft:#f0dfd0; --gold-line:#b98568;
-  --violet-bright:#365a50; --violet-soft:#e8e9dd; --violet-line:#9caa94;
+  --gold:#C0392B; --gold-bright:#8f392b; --gold-soft:#f0dfd0; --gold-line:#C9A86A;
+  --violet-bright:#2E6E65; --violet-soft:#e8e9dd; --violet-line:#9caa94;
+  --danger:#8b3225; --danger-bg:#f3ded6; --danger-line:#bf897a;
+  --on-accent:#fff6e7;
   --shadow-card:0 14px 34px #3e35211a;
 }
-.yi-shell {color:var(--ink);background:#f4eddf}
-.yi-shell .bottom-nav,.yi-page .chat-topbar,.yi-page .chat-composer {background:#f6f0e3;border-color:var(--line)}
-.yi-page .chat-scroll {background:radial-gradient(ellipse at 85% 12%,#c5d3c44a,transparent 42%),linear-gradient(120deg,#f5efe4,#e9e0ce)}
-.yi-page .chat-composer .seg-group {background:#e6ddca}
-.yi-page .seg-group button.active,.yi-page .draw-button,.yi-page .primary-button,.yi-table .primary-button {background:#9c402e;color:#fff6e7}
-.yi-page .send-button {color:#fff;background:#38564b}
-.yi-page .chat-bubble,.yi-page .drawn-card-inner,.yi-page .quick-chips button {color:var(--ink);background:#f9f3e7;border-color:var(--line)}
-.yi-page .chat-row.user .chat-bubble {background:#dce6d8;color:#273a34}
-.yi-hero {min-height:370px;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.85fr);position:relative;isolation:isolate;overflow:hidden;border:1px solid #beae8e;border-radius:5px;background:radial-gradient(ellipse at 70% 45%,#e0e4d4 0,transparent 65%),linear-gradient(115deg,#fff7e9,#e9dfca);padding:40px 30px;gap:8px;color:#283b32;box-shadow:0 12px 35px #55432d16}
-.yi-hero:before {content:"";position:absolute;inset:8px;border:1px solid #bdae8a80;pointer-events:none;z-index:-1}
-.yi-hero-copy {align-self:center;z-index:2;min-width:0}
-.yi-hero-mark {display:flex;align-items:center;gap:10px;font-size:13px;color:#705d3d;letter-spacing:.12em}
+html:has(.yi-shell), body:has(.yi-shell) {background:#F7F3E9}
+.yi-shell {color:var(--ink);background:var(--night-1)}
+.yi-shell :is(.bottom-nav,.chat-topbar,.chat-composer) {background:var(--glass);border-color:var(--line)}
+.yi-shell .chat-scroll {background:radial-gradient(ellipse at 85% 12%,#c5d3c44a,transparent 42%),linear-gradient(120deg,#f5efe4,#e9e0ce)}
+.yi-shell .brand-mark,
+.yi-shell :is(.seg-group button.active,.draw-button,.primary-button),
+.yi-table .table-result-actions .primary-button {background:var(--gold);color:var(--on-accent)}
+.yi-shell :is(.primary-button,.draw-button):hover:not(:disabled),
+.yi-table .primary-button:hover:not(:disabled) {background:var(--gold-bright)}
+.yi-shell .send-button:not(:disabled) {color:var(--on-accent);background:var(--violet-bright)}
+.yi-shell .send-button:not(:disabled):hover {background:var(--ink-soft)}
+.yi-shell .send-button:disabled {opacity:1;background:var(--glass-strong);color:var(--muted)}
+.yi-shell .chat-bubble {color:var(--ink);background:var(--glass);border-color:var(--line)}
+.yi-shell .chat-row.user .chat-bubble {background:var(--violet-soft);color:var(--ink);border-color:var(--violet-line)}
+.yi-shell .chat-error button {background:var(--danger);color:var(--on-accent)}
+.yi-shell .toast {background:var(--glass);color:var(--ink);border-color:var(--line-strong);box-shadow:var(--shadow-card)}
+.yi-shell .toast.subtle {color:var(--ink-soft)}
+.yi-shell ::selection {background:var(--gold-soft);color:var(--ink)}
+.yi-shell :focus-visible {outline-color:var(--gold)}
+
+/* 设置中的标题、表单与选择控件。 */
+.yi-shell :is(.form-section-title h2,.section-heading h3,.profile-summary-name strong,.goal-option strong,.toggle-row strong,.account-row strong) {color:var(--ink)}
+.yi-shell :is(.field input,.field select,.field textarea,.goal-option,.choice-chips button,.toggle-row) {background:var(--glass);border-color:var(--line-strong)}
+.yi-shell .field select option {background:var(--glass);color:var(--ink)}
+.yi-shell :is(.field input,.field select,.field textarea):focus,
+.yi-shell .composer-box:focus-within,
+.yi-search:focus-within {border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.yi-shell :is(.goal-option,.choice-chips button,.toggle-row):hover {border-color:var(--gold-line)}
+.yi-shell :is(.goal-option.selected,.choice-chips button.selected,.toggle-row.on) {background:var(--gold-soft);border-color:var(--gold-line);box-shadow:none}
+.yi-shell .goal-option.selected strong {color:var(--gold-bright)}
+.yi-shell .goal-option.selected small {color:var(--ink-soft)}
+.yi-shell .goal-check {background:var(--glass);border-color:var(--line-strong)}
+.yi-shell .goal-option.selected .goal-check {background:var(--gold);color:var(--on-accent);border-color:var(--gold);box-shadow:none}
+.yi-shell .toggle-row i {background:var(--line-strong)}
+.yi-shell .toggle-row.on i {background:var(--gold)}
+
+/* 历史对话可以同时包含多种牌。浅底的正文与牌面图上的标签分别配色。 */
+:is(.yi-shell,.yi-spread) .spread-question {color:var(--ink);border-color:var(--gold-line)}
+:is(.yi-shell,.yi-spread) .spread-interpret {background:var(--gold);color:var(--on-accent);box-shadow:none}
+:is(.yi-shell,.yi-spread) .spread-interpret:hover:not(:disabled) {background:var(--gold-bright)}
+:is(.yi-shell,.yi-spread) .card-meta .card-name {color:var(--ink)}
+:is(.yi-shell,.yi-spread) .card-meta :is(.card-en,.card-meaning,.card-corner) {color:var(--muted)}
+.yi-shell .spread-wrap:not(.yi-spread) .drawn-card:not(.has-image) :is(.card-glyph,.card-num) {color:#f1dcb0}
+.yi-spread .drawn-card-inner {background:var(--glass);color:var(--ink);border-color:var(--line);box-shadow:none}
+.yi-spread .drawn-card-inner :is(.card-name,.card-en,.card-meaning,.card-corner) {color:var(--ink-soft)}
+.yi-spread .drawn-card-inner :is(.card-glyph,.card-num) {color:var(--gold-bright)}
+:is(.yi-spread,.yi-report) {background:var(--glass);color:var(--ink);border-color:var(--line-strong)}
+.yi-report .report-card-reading {background:var(--night-1);border-color:var(--line)}
 .yi-seal {display:inline-grid;place-items:center;width:32px;height:32px;flex:none;line-height:1;background:#a74333;color:#fff4dd;border:2px double #f3d4a2;border-radius:3px;font-family:STKaiti,KaiTi,serif;font-size:25px;box-shadow:0 2px 6px #5d30282f}
-.yi-hero h2 {font-family:STKaiti,KaiTi,"Noto Serif SC",serif;font-size:clamp(37px,5.5vw,56px);font-weight:700;line-height:1.16;letter-spacing:.04em;margin:17px 0}
-.yi-hero h2 span {color:#a04432}
-.yi-hero p {font-size:14px;line-height:1.85;max-width:33ch}
-.yi-hero-actions {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:22px}
-.yi-hero-actions button,.yi-gallery-dialog button.yi-back {font:inherit;font-size:13px;min-height:42px;display:inline-flex;gap:7px;align-items:center;justify-content:center;padding:10px 14px;border-radius:4px;border:1px solid #a64533;cursor:pointer}
-.yi-start {color:#fff8e6;background:#9c402e}
-.yi-library,.yi-back {color:#304c42;background:#fbf4e5;border-color:#adab90!important}
-.yi-hero .yi-hero-source {font-size:11px;color:#6b6e5e;margin:18px 0 0}
-.yi-hero-art {position:relative;min-height:250px;align-self:center;isolation:isolate}
-.yi-circle {position:absolute;width:110%;aspect-ratio:1;border:1px solid #abc0a9;inset:0 auto auto -5%;border-radius:50%;background:radial-gradient(circle,#98b19d30,transparent 66%)}
-.yi-circle:after {content:"";position:absolute;inset:9%;border:1px dashed #abc0a976;border-radius:50%}
-.yi-hero-card {position:absolute;width:55%;max-width:178px;aspect-ratio:2/3;object-fit:contain;box-shadow:0 14px 22px #4f39294c;border-radius:7px;top:15%;left:22%;border:1px solid #d3b482}
-.yi-left {transform:translateX(-32%) rotate(-13deg);z-index:1}
-.yi-right {transform:translateX(39%) rotate(13deg);z-index:2}
-.yi-center {z-index:3;transform:translateY(-8%);box-shadow:0 18px 38px #35271f65}
-.yi-table .table-sheet {background:radial-gradient(ellipse at center,#f7f0df,#e0d7bf);color:#293b34;border:1px solid #b1a17d}
+.yi-table .table-sheet {
+  background-color:var(--night-3);
+  background-image:radial-gradient(ellipse at center,var(--night-1),transparent);
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+}
 .yi-table .table-sheet::before,.yi-table .table-sheet::after {opacity:.55;border-color:#9b7b4f}
+.yi-table .table-sheet::after { background: radial-gradient(ellipse, #4a8c7f2b, transparent 70%); }
 .yi-table .table-top,.yi-table .table-stage,.yi-table .table-result {color:#293b34}
-.yi-table .table-backface {border:2px solid #bd9e64;background:repeating-linear-gradient(45deg,#b09d6529 0 1px,transparent 1px 9px),radial-gradient(circle,#486b56,#1c3e35);box-shadow:inset 0 0 0 4px #1e4038,inset 0 0 0 5px #b49b60}
-.yi-table .table-back-symbol {font-size:0;display:grid;place-items:center}
-.yi-table .table-back-symbol:after {content:"易";font:24px STKaiti,KaiTi,serif;color:#f2dfb1;display:grid;place-items:center;width:34px;height:34px;border:1px solid #c2a969;border-radius:50%}
-.yi-table .table-slot {background:#f1e7d0;border-color:#aa9a74}
-.yi-table .table-hint,.yi-table .table-question,.yi-table .table-progress,.yi-table .table-slot-label,.yi-table .table-save-hint {color:#596456}
-.yi-table .table-close,.yi-table .table-fan-btn,.yi-table .secondary-button,.yi-table .ghost-button {color:#354d41;background:#f0e7d5;border-color:#b2a489}
-.yi-spread,.yi-report {background:#f8f1e2!important;color:#273b31!important;border-color:#c4b18a!important}
-.yi-spread .drawn-card-inner,.yi-report .report-card-reading {background:#fff8e9!important;color:#293b34!important;border-color:#d2c3a4!important}
+.yi-table .table-slot {background:var(--glass);border-color:var(--line-strong)}
+.yi-table .table-slot.filled {border-color:var(--gold-line)}
+.yi-table :is(.table-title p,.table-hint,.table-question,.table-slot-label,.table-save-hint) {color:var(--muted)}
+.yi-table .table-progress {background:var(--gold-soft);color:var(--gold-bright);border-color:var(--gold-line)}
+.yi-table :is(.table-result-text,.save-head h3) {color:var(--ink)}
+.yi-table :is(.table-close,.table-fan-btn,.secondary-button,.ghost-button) {color:var(--ink-soft);background:var(--glass);border-color:var(--line-strong)}
+.yi-table :is(.table-close,.table-fan-btn,.secondary-button,.ghost-button):hover:not(:disabled) {background:var(--glass-strong)}
 .yi-card-details {display:flex;flex-direction:column;gap:8px;text-align:start;margin:9px 0;color:#45564a;font-size:12px;line-height:1.55}
 .yi-trigram {display:flex;align-items:center;gap:10px}
 .yi-hexagram {display:inline-flex;flex:none;width:36px;flex-direction:column;gap:3px;vertical-align:middle}
@@ -61,33 +92,407 @@
 .yi-gallery-dialog header button {background:transparent;color:#304c42;border:0;padding:10px;cursor:pointer}
 .yi-search {display:flex;gap:10px;align-items:center;border:1px solid #c6b99d;background:#fff9ed;padding:10px;margin:10px 0 16px}
 .yi-search input {width:100%;border:0;background:none;font:inherit;color:#24382e;outline:none}
+.yi-search input::placeholder {color:var(--faint);opacity:1}
 .yi-gallery-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:15px}
 .yi-gallery-grid button {border:none;background:none;cursor:pointer;color:#283b32;text-align:center;font:inherit;font-size:13px}
-.yi-gallery-grid img {width:100%;aspect-ratio:2/3;object-fit:contain;border-radius:5px;display:block;margin-bottom:6px;box-shadow:0 6px 14px #47362129}
-.yi-gallery-grid button:hover img {outline:2px solid #a34b35}
+
 .yi-gallery-detail {display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
 .yi-gallery-detail .yi-back {grid-column:1/-1;justify-self:start}
-.yi-gallery-detail img {width:100%;max-height:66vh;object-fit:contain}
+
 .yi-gallery-detail h3 {font:700 34px STKaiti,KaiTi,serif;color:#8f392b;margin:8px 0}
 .yi-gallery-detail h4 {margin:12px 0 4px}
 .yi-gallery-detail p {line-height:1.8}
 .yi-kicker {color:#726549;font-size:12px}
 .yi-empty {padding:24px;text-align:center}
 @media(max-width:600px) {
-  .yi-hero {min-height:285px;padding:23px 17px;grid-template-columns:minmax(0,1fr) 36%;gap:4px}
-  .yi-hero h2 {font-size:34px;margin:12px 0}
-  .yi-hero p {font-size:12px}
-  .yi-hero-mark {font-size:11px;letter-spacing:0}
-  .yi-hero-actions {margin-top:12px;gap:5px}
-  .yi-hero-actions button {padding:8px 10px;min-height:36px;font-size:12px}
-  .yi-hero-art {min-height:165px}
-  .yi-hero-card {width:78%;left:12%;top:26%;border-radius:4px}
-  .yi-hero .yi-hero-source {font-size:10px;margin-top:10px}
-  .yi-gallery-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .yi-gallery-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .yi-gallery-detail {grid-template-columns:1fr}
-  .yi-gallery-detail img {max-height:47vh}
+
   .yi-spread .yi-card-details {font-size:10px}
   .yi-spread .yi-xiang {font-size:11px;padding:5px}
   .yi-shell .draw-controls {flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.yi-hero *, .yi-gallery-dialog *{transition:none!important}}
+/* 画卷铺满对话区，人物和案几在左，右侧留白供题字和取卦。 */
+.yi-shell .chat-scroll.is-welcome {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  padding: clamp(20px, 4vw, 64px) 5% 28px;
+  align-items: flex-end;
+  gap: 20px;
+  background: var(--night-1);
+  container-type: inline-size;
+}
+.yi-shell .chat-scroll.is-welcome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  height: min(100%, 71cqw);
+  margin-block: auto;
+  background: url('/iching-desktop.png') left center / 114% auto no-repeat;
+  mask-image: linear-gradient(to right, #000 36%, #000c 45%, #0001 58%, transparent 79%),
+              linear-gradient(to bottom, transparent, #000 8%, #000 85%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.yi-shell .is-welcome > :is(.yi-hero,.quick-starters,.chat-disclaimer) {
+  align-self: flex-end;
+  width: min(43%, 480px);
+  margin: 0 2% 0 0;
+  text-align: left;
+}
+.yi-shell .chat-scroll.is-welcome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 0 0, transparent 55%, #926d2d 56% 57%, transparent 58% 65%, #926d2d 66% 67%, transparent 68%) left top,
+    radial-gradient(ellipse at 100% 0, transparent 55%, #926d2d 56% 57%, transparent 58% 65%, #926d2d 66% 67%, transparent 68%) right top,
+    radial-gradient(ellipse at 0 100%, transparent 55%, #926d2d 56% 57%, transparent 58% 65%, #926d2d 66% 67%, transparent 68%) left bottom,
+    radial-gradient(ellipse at 100% 100%, transparent 55%, #926d2d 56% 57%, transparent 58% 65%, #926d2d 66% 67%, transparent 68%) right bottom;
+  background-size: 78px 58px;
+  background-repeat: no-repeat;
+  opacity: .09;
+  z-index: -1;
+  pointer-events: none;
+}
+.yi-hero { position: relative; font-family: var(--brush); color: var(--jade); }
+.yi-hero-copy { position: relative; }
+.yi-shell .is-welcome > .chat-disclaimer { font-size: 12px; line-height: 1.7; padding: 0; }
+.yi-hero-copy p, .yi-hero-copy button, .yi-hero-mark { font-family: "Noto Serif SC", serif; }
+
+.yi-hero-mark { display: flex; align-items: center; gap: 12px; letter-spacing: .18em; font-size: 15px; }
+.yi-seal { background: var(--gold); transform: rotate(-5deg); }
+.yi-hero-copy h2 {
+  margin: 20px 0;
+  font: 700 clamp(36px, 6.7cqw, 68px)/1.25 var(--brush);
+  letter-spacing: .09em;
+  color: #23564e;
+}
+.yi-hero-copy h2 span { display: block; color: var(--jade); margin-left: 1em; }
+.yi-hero-copy p { color: var(--ink); max-width: 29em; line-height: 1.9; font-size: 15px; }
+.yi-hero-copy .yi-hero-source { color: var(--muted); font-size: 12px; margin-top: 14px; }
+.yi-hero-actions { display: flex; flex-wrap: wrap; gap: 18px; margin: 22px 5px 0; }
+.yi-hero-actions button, .yi-table .table-result-actions button, .yi-shell .draw-button, .yi-spread .spread-interpret {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 17px;
+  border-radius: 3px;
+  border: 1px solid var(--gilt);
+  box-shadow: inset 0 0 0 3px #f6df9b25, 0 3px 6px #3729121e;
+  font: 600 15px var(--brush);
+  background: linear-gradient(145deg, var(--jade-light), #20564f);
+  color: #fff7dc;
+  cursor: pointer;
+}
+.yi-hero-actions button::before, .yi-hero-actions button::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  top: -4px;
+  bottom: -4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg,#956636,#f5df9f,#9d7040);
+  box-shadow: 0 1px 3px #64411840;
+}
+.yi-hero-actions button::before { left: -5px; }
+.yi-hero-actions button::after { right: -5px; }
+.yi-hero-actions .yi-start, .yi-table .table-result-actions .primary-button, .yi-shell .draw-button {
+  color: #fff1c6;
+  background: linear-gradient(145deg, #C0392B, #96291e);
+}
+.yi-hero-actions button:hover { filter: brightness(1.09); }
+.yi-shell .quick-starters h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 16px var(--brush);
+  color: var(--jade);
+}
+.yi-shell .quick-starters h2::after {
+  content: "☷";
+  flex: 1;
+  text-align: center;
+  color: #9c7b47;
+  background: linear-gradient(90deg, var(--gilt), transparent 42% 58%, var(--gilt)) center / 100% 1px no-repeat;
+}
+.yi-shell .quick-chips { gap: 7px; }
+.yi-shell .quick-chips button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid #c9a86a77;
+  color: #274c44;
+  background: #fffdf58c;
+  border-radius: 3px;
+}
+.yi-shell .quick-chips button:hover { background: #e2ece4; border-color: var(--jade-light); }
+.yi-shell .chat-composer { background: #fffcf4; border-color: var(--gilt); border-radius: 6px; }
+.yi-shell .chat-topbar, .yi-shell .bottom-nav { background: var(--night-1); }
+.yi-shell .chat-scroll:not(.is-welcome), .yi-table .table-sheet, .yi-report, .yi-gallery-dialog, .yi-spread {
+  background: repeating-linear-gradient(168deg, #c9a86a08 0 1px, transparent 1px 5px), var(--night-1);
+}
+.yi-gallery-dialog, .yi-report, .yi-spread, .yi-table .table-sheet {
+  border: 1px solid var(--gilt);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 5px #f7f3e9, inset 0 0 0 6px #c9a86a75, 0 12px 30px #342b1f18;
+}
+.yi-gallery-dialog header { background: var(--night-1); }
+.yi-gallery-dialog h2, .yi-table .table-title h2, .yi-report h3 { font-family: var(--brush); color: var(--jade); }
+.yi-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 18px; }
+.yi-gallery-grid button { padding: 0; }
+.yi-gallery-detail .yi-face { max-width: 300px; justify-self: center; }
+.yi-gallery-dialog .yi-back { color: var(--jade); }
+
+/* 牌面按自身宽度排版，图鉴、牌桌和历史记录共用。 */
+.yi-face {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: 41% 40% 19%;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3.4;
+  background: #fffcf3;
+  border: 1px solid var(--gilt);
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #d9ccb1, 0 5px 12px #4836221c;
+  overflow: hidden;
+  transition: transform .35s, box-shadow .35s;
+}
+.yi-face::after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border: 1px solid #c9a86a88;
+  pointer-events: none;
+}
+.yi-face img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center 34%;
+  mask-image: linear-gradient(#000 65%,transparent);
+}
+.yi-inscription {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7cqw;
+  writing-mode: vertical-rl;
+  flex-direction: column;
+  color: var(--ink);
+  font: 500 8cqw/1.45 var(--brush);
+  text-align: center;
+}
+.yi-inscription strong { font-size: 14cqw; color: var(--jade); letter-spacing: .05em; white-space: nowrap; }
+.yi-face-foot { display: flex; justify-content: center; align-items: center; gap: 10cqw; padding-bottom: 4cqw; }
+.yi-face-foot .yi-hexagram { width: 23cqw; gap: 1.4cqw; }
+.yi-face-foot .yi-hexagram > span { height: 2cqw; gap: 3cqw; }
+.yi-face-foot .yi-hexagram i { background: var(--ink); }
+.yi-stamp {
+  color: var(--gold);
+  font: 700 8cqw/1.1 var(--brush);
+  border: 1px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+  padding: 2cqw;
+  transform: rotate(-5deg);
+}
+.yi-spread .drawn-card.has-image .drawn-card-inner { background: transparent; border: 0; }
+.yi-spread .card-grid.count-1 { grid-template-columns: minmax(0, 225px); }
+.yi-spread .card-grid.count-3 { grid-template-columns: repeat(3, minmax(0, 205px)); justify-content: center; }
+.yi-spread .card-meta { padding-top: 15px; }
+.yi-spread .card-meta .card-name { color: var(--jade); }
+.yi-table .table-quick-actions button { min-width: 108px; white-space: nowrap; }
+.yi-table .table-quick-actions { width: auto; gap: 12px; }
+.yi-table .table-stage { gap: 18px; }
+.yi-table .table-hint { font-size: 14px; }
+.yi-table .table-slot-label { font: 500 16px var(--brush); color: var(--jade); }
+.yi-table .table-slot { width: min(23vw, 21dvh, 180px); aspect-ratio: 2/3.4; flex: none; }
+.yi-table .table-slots { gap: 10px; }
+.yi-table .table-slot-pos { bottom: auto; top: 5px; background: #25574fe6; color: white; }
+.yi-table .table-frontface { background: transparent; overflow: visible; }
+.yi-table .table-frontface .yi-face { height: 100%; }
+.yi-table .table-fan-btn { bottom: 50%; transform: translateY(50%); }
+.yi-table .table-fan-btn:active { transform: translateY(50%) scale(.94); }
+.yi-table .table-fan-wrap { height: clamp(165px, 29dvh, 226px); }
+.yi-table .table-fan {
+  inset: 0 50px;
+  display: flex;
+  gap: 14px;
+  padding: 20px 6px 8px;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gilt) transparent;
+}
+.yi-table .table-fan-card {
+  position: relative;
+  left: auto;
+  margin: 0;
+  flex: 0 0 auto;
+  width: clamp(70px, 14dvh, 104px);
+  aspect-ratio: 2/3.4;
+  scroll-snap-align: start;
+}
+.yi-back-lift { display: block; position: relative; height: 100%; transition: transform .4s; }
+.yi-back-lift.is-lifted { transform: translateY(-14px) scale(1.06); }
+.yi-table .table-backface {
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 50% 30%, #4A8C7F, #2E6E65 60%, #194b46);
+  border: 2px solid var(--gilt);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 #886e46, 0 6px 10px #203d3626;
+}
+.yi-table .table-backface::before { inset: 5%; border: 1px solid #e7cb8c; }
+.yi-table .table-backface::after {
+  content: "周易";
+  position: absolute;
+  bottom: 11%;
+  writing-mode: vertical-rl;
+  font: 500 12cqw var(--brush);
+  letter-spacing: .14em;
+  color: #f3dca7;
+}
+.yi-table .table-back-symbol {
+  display: grid;
+  place-items: center;
+  font-size: 0;
+  width: 65%;
+  aspect-ratio: 1;
+  margin-bottom: 25%;
+  border-radius: 50%;
+  border: 1px solid #e8cf94;
+  outline: 1px solid #e8cf94;
+  outline-offset: 3px;
+}
+.yi-table .table-back-symbol::before { content: "☯"; font: 45cqw/1 serif; color: #f2da9d; }
+.yi-table .table-back-symbol::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  background: radial-gradient(circle, transparent 30%, #edce8c 32% 37%, transparent 40%) 0 0 / 16% 10%;
+  mask: linear-gradient(#000 10%,transparent 10% 90%,#000 90%),linear-gradient(90deg,#000 16%,transparent 16% 84%,#000 84%);
+  mask-composite: intersect;
+}
+.yi-table .table-fly-inner { height: 100%; }
+.yi-table .table-fly .table-frontface { backface-visibility: hidden; }
+.yi-petals { position: absolute; inset: 0; pointer-events: none; }
+.yi-petals i {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  width: 7px;
+  height: 11px;
+  border-radius: 90% 0 80% 20%;
+  background: #c0392b77;
+  animation: yi-fall .68s ease-out both;
+}
+.yi-petals i:nth-child(even) { background: #2e6e6566; }
+@keyframes yi-fall {
+  from { opacity: 0; transform: translateY(-30px); }
+  25% { opacity: 1; }
+  to { opacity: 0; transform: translate(calc((var(--petal) - 3.5) * 42px), 160px) rotate(220deg); }
+}
+.yi-brush { animation: yi-ink .4s ease-out backwards; }
+@keyframes yi-ink { from { opacity: 0; color: var(--jade-light); } }
+@media (hover:hover) {
+  .yi-gallery-grid button:hover .yi-face, .yi-spread .yi-face:hover, .yi-back-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 18px #c9a86a78;
+  }
+  .yi-back-lift.is-lifted:hover { transform: translateY(-14px) scale(1.06); }
+}
+@media (max-width: 959px) {
+  .yi-shell .is-welcome > :is(.yi-hero,.quick-starters,.chat-disclaimer) { width: 100%; margin: 0; }
+
+  .yi-hero-copy h2 { font-size: clamp(25px, 7.2cqw, 42px); margin: 12px 0; }
+  .yi-hero-copy h2 span { display: inline; margin-left: .4em; }
+  .yi-hero-copy p { font-size: 14px; }
+  .yi-hero-actions { gap: 14px; margin-top: 14px; }
+  .yi-hero-actions button { font-size: 14px; padding: 8px 12px; }
+}
+@media (max-width: 959px) {
+  .yi-shell .chat-scroll.is-welcome { padding: 0 5% 22px; justify-content: flex-start; }
+  .yi-shell .chat-scroll.is-welcome::before {
+    margin-block: 0;
+    height: clamp(215px, 62vw, 365px);
+    background-size: cover;
+    background-position: 30% center;
+    mask-image: linear-gradient(#000 65%,transparent);
+  }
+  .yi-hero { padding-top: clamp(185px, 54vw, 320px); }
+}
+@media (max-width: 600px) {
+  .yi-shell .chat-scroll.is-welcome {
+    --portrait-width: min(100vw, 54dvh);
+    gap: 14px;
+  }
+  .yi-shell .chat-scroll.is-welcome::before {
+    height: calc(var(--portrait-width) * 1.7778);
+    background: url('/iching-mobile.png') center top / var(--portrait-width) auto no-repeat;
+    mask-image: linear-gradient(#000 52%, #000b 68%, transparent);
+  }
+  .yi-hero { padding-top: calc(var(--portrait-width) * .92); text-align: center; }
+  .yi-hero-mark, .yi-hero-actions { justify-content: center; }
+  .yi-hero-copy h2 { font-size: clamp(23px, 7vw, 34px); letter-spacing: .05em; margin: 8px 0; }
+  .yi-hero-copy p:not(.yi-hero-source) { display: none; }
+  .yi-hero-copy p { margin-inline: auto; }
+  .yi-hero-copy .yi-hero-source { margin-top: 12px; }
+  .yi-hero-actions button { padding: 8px 10px; font-size: 13px; }
+  .yi-shell .chat-composer .draw-button { padding-inline: 10px; white-space: nowrap; }
+  .yi-shell .draw-controls { gap: 5px; }
+  .yi-shell .seg-group button { padding-inline: 7px; }
+  .yi-shell .composer-box textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yi-shell .quick-chips button { background: #fffcf4d9; }
+  .yi-gallery-detail .yi-face { max-width: 220px; }
+  .yi-spread .card-grid.count-3 { display: flex; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .yi-spread .card-grid.count-3 .drawn-card { flex: 0 0 78%; scroll-snap-align: center; }
+  .yi-table .table-slot:only-child { width: min(44vw, 24dvh); }
+  .yi-table .table-fan { inset-inline: 42px; }
+  .yi-table .table-fan-btn { width: 34px; height: 40px; }
+  .yi-table .table-result-actions button { padding: 8px 5px; font-size: 13px; }
+  .yi-table .table-slot-pos { font-size: 9px; }
+}
+@media (max-width: 360px) {
+  .yi-shell .draw-controls { flex-wrap: nowrap; }
+  .yi-shell .seg-group button { padding-inline: 4px; font-size: 11px; white-space: nowrap; }
+  .yi-shell .chat-composer .draw-button { padding-inline: 7px; }
+  .yi-shell .chat-scroll.is-welcome { --portrait-width: min(100vw, 45dvh); }
+  .yi-hero-mark { font-size: 12px; }
+}
+@media (max-width: 600px) and (max-height: 680px) {
+  .yi-shell .chat-scroll.is-welcome::before {
+    height: 36dvh;
+    background-size: 100% auto;
+    background-position: center 22%;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .yi-hero { padding-top: 26dvh; }
+  .yi-hero-mark { display: none; }
+  .yi-hero-actions { margin-top: 6px; }
+  .yi-hero-actions button { min-height: 38px; }
+  .yi-shell .chat-composer { padding-block: 7px; }
+  .yi-shell .composer-subrow { display: none; }
+}
+@media (min-width:960px) and (max-height:850px) {
+  .yi-shell .chat-scroll.is-welcome { padding-block: 16px; gap: 12px; }
+  .yi-hero-copy h2 { margin: 10px 0; font-size: clamp(34px, 5.6dvh, 48px); }
+  .yi-hero-actions { margin-top: 14px; }
+  .yi-hero-copy .yi-hero-source { margin-top: 10px; }
+  .yi-shell .quick-starters h2 { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .yi-brush, .yi-petals i { animation: none; }
+  .yi-face, .yi-back-lift { transition: none; }
+}
