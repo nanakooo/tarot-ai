@@ -6,6 +6,9 @@ import { DECK_CHOICES, STYLE_CHOICES } from '../prefs'
 import { DECK_INFO, SPREAD_OPTIONS } from '../decks'
 import Brand from './Brand'
 
+// 暂时隐藏云端登录入口，保留原有账号功能便于将来恢复。
+const SHOW_CLOUD_ACCOUNT = false
+
 function ChoiceGrid({ options, value, onChange, columns = 2 }) {
   return (
     <div className={`goal-grid ${columns === 2 ? '' : 'three-up'}`}>
@@ -14,6 +17,7 @@ function ChoiceGrid({ options, value, onChange, columns = 2 }) {
           type="button"
           key={option.value}
           className={`goal-option ${value === option.value ? 'selected' : ''}`}
+          aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
         >
           <span className="goal-check">{value === option.value && <Check size={12} />}</span>
@@ -67,15 +71,14 @@ export default function ProfilePage({ profile, prefs, onPrefsChange, onSaved, no
     <main className="page profile-page">
       <div className="topbar"><Brand compact /><span className="topbar-caption">偏好设置</span></div>
       <section className="page-title">
-        <span className="eyebrow">SETTINGS</span>
-        <h1>把牌桌调成你喜欢的样子</h1>
+        <h1>偏好设置</h1>
         <p>牌种、牌数和解读风格只存在这台设备，抽牌时会自动带上。</p>
       </section>
 
       <section className="profile-summary">
         <div className="avatar"><Sparkles size={26} /></div>
         <div className="profile-summary-name"><span>当前牌种</span><strong>{DECK_INFO[prefs.deck].name}</strong></div>
-        <div className="summary-pill"><span>默认牌阵</span><strong>{prefs.count === 3 ? '三张' : '单张'}</strong></div>
+        <div className="summary-pill"><span>默认牌阵</span><strong>{prefs.count === 5 ? '二选一' : prefs.count === 3 ? '三张' : '单张'}</strong></div>
       </section>
 
       <form onSubmit={submit} className="profile-form">
@@ -88,7 +91,7 @@ export default function ProfilePage({ profile, prefs, onPrefsChange, onSaved, no
             <span>昵称</span>
             <input required maxLength={30} value={nickname} onChange={(event) => setNickname(event.target.value)} placeholder="你的昵称" />
           </label>
-          {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
           <button className="primary-button full-width save-profile" disabled={saving}>
             {saving ? <span className="spinner light" /> : <Save size={18} />}
             {saving ? '正在保存…' : '保存称呼'}
@@ -116,11 +119,12 @@ export default function ProfilePage({ profile, prefs, onPrefsChange, onSaved, no
         </div>
         <label className="field-label">每次抽几张</label>
         <div className="choice-chips spread-choices">
-          {SPREAD_OPTIONS.map((option) => (
+          {SPREAD_OPTIONS.filter(option => !option.tarotOnly || prefs.deck === 'tarot').map((option) => (
             <button
               type="button"
               key={option.count}
               className={prefs.count === option.count ? 'selected' : ''}
+              aria-pressed={prefs.count === option.count}
               onClick={() => onPrefsChange({ count: option.count })}
             >{prefs.count === option.count && <Check size={14} />}{option.label} · {option.desc}</button>
           ))}
@@ -135,6 +139,7 @@ export default function ProfilePage({ profile, prefs, onPrefsChange, onSaved, no
           <button
             type="button"
             className={`toggle-row ${prefs.allowReversed ? 'on' : ''}`}
+            aria-pressed={prefs.allowReversed}
             onClick={() => onPrefsChange({ allowReversed: !prefs.allowReversed })}
           >
             <span><strong>塔罗逆位</strong><small>开启后约 35% 的牌会逆位，解读会往「卡住 / 往内收」上说</small></span>
@@ -154,7 +159,7 @@ export default function ProfilePage({ profile, prefs, onPrefsChange, onSaved, no
         </p>
       </section>
 
-      <section className="account-section">
+      {SHOW_CLOUD_ACCOUNT && <section className="account-section">
         <div className="section-heading"><h3>账号与云端</h3><span className={`agent-badge ${signedIn ? 'model' : ''}`}><span />{signedIn ? '云端同步中' : '游客模式'}</span></div>
         <div className="account-row">
           <span className="account-avatar"><Cloud size={18} /></span>
@@ -181,7 +186,7 @@ export default function ProfilePage({ profile, prefs, onPrefsChange, onSaved, no
             {signingIn ? '正在前往登录…' : '登录并同步到云端（可选）'}
           </button>
         )}
-      </section>
+      </section>}
     </main>
   )
 }

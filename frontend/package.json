@@ -4,12 +4,15 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.5fb1ada.202612071131",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

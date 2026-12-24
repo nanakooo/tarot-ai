@@ -1,0 +1,3 @@
+FROM tarot-ai:iching-v8
+COPY frontend/dist /srv/frontend/dist
+COPY agent/app /srv/agent/app

@@ -1,0 +1,8 @@
+# 基于上一版已验证的 V7 镜像，前后端和数据库同批更新。
+# 服务器运行：docker build --pull=false -f Dockerfile.iching -t tarot-ai:iching-v8 .
+FROM tarot-ai:ui-v7-20261222
+COPY frontend/dist /srv/frontend/dist
+COPY agent/app /srv/agent/app
+COPY preview_app/main.py /srv/preview_app/main.py
+COPY preview_app/data/tarot_kb.db /srv/preview_app/data/tarot_kb.db
+COPY knowledge/cards_seed.json /srv/knowledge/cards_seed.json

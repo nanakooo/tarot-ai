@@ -1,62 +1,52 @@
+# 默认轻量版。一个容器托管网页和 API，内置只读 SQLite，无需安装 MySQL。
 services:
-  mysql:
-    image: mysql:8.4
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: shike
-      MYSQL_USER: ${DB_USERNAME:-shike}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-shike123}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
-      TZ: Asia/Shanghai
+  shike:
     volumes:
-      - mysql_data:/var/lib/mysql
-    ports:
-      - "${MYSQL_PORT:-3307}:3306"
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-root123456}"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
-  agent:
-    build: ./agent
+      - llm_usage:/srv/runtime
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.lite
     restart: unless-stopped
+    ports:
+      # 依次为宿主机地址、宿主机端口、容器端口。
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-4173}:3000"
     environment:
+      KB_DRIVER: sqlite
+      KB_TIMEOUT: ${KB_TIMEOUT:-2}
+      KB_MAX_CHARS: ${KB_MAX_CHARS:-3000}
+      # 只传本服务需要的设置，密钥在启动时注入。
       LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://maas-api.cn-huabei-1.xf-yun.com/v2}
       LLM_MODEL: ${LLM_MODEL:-spark-x2.6-4b}
       LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.2}
+      LLM_THINKING: ${LLM_THINKING:-auto}
       LLM_TIMEOUT: ${LLM_TIMEOUT:-180}
-      LLM_THINKING: ${LLM_THINKING:-disabled}
-      TZ: Asia/Shanghai
-    ports:
-      - "${AGENT_PORT:-8000}:8000"
-
-  backend:
-    build: ./backend
-    restart: unless-stopped
-    depends_on:
-      mysql:
-        condition: service_healthy
-      agent:
-        condition: service_started
-    environment:
-      DB_URL: jdbc:mysql://mysql:3306/shike?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-      DB_USERNAME: ${DB_USERNAME:-shike}
-      DB_PASSWORD: ${DB_PASSWORD:-shike123}
-      AGENT_BASE_URL: http://agent:8000
-      AGENT_READ_TIMEOUT_MS: ${AGENT_READ_TIMEOUT_MS:-180000}
-      TZ: Asia/Shanghai
-    ports:
-      - "${BACKEND_PORT:-8080}:8080"
-
-  frontend:
-    build: ./frontend
-    restart: unless-stopped
-    depends_on:
-      - backend
-    ports:
-      - "${WEB_PORT:-4173}:80"
+      LLM_USAGE_DB: /srv/runtime/llm_usage.sqlite3
+      LLM_RATE_LIMIT_PER_MINUTE: ${LLM_RATE_LIMIT_PER_MINUTE:-6}
+      LLM_RATE_LIMIT_PER_DAY: ${LLM_RATE_LIMIT_PER_DAY:-80}
+      LLM_GLOBAL_RATE_LIMIT_PER_DAY: ${LLM_GLOBAL_RATE_LIMIT_PER_DAY:-600}
+      LLM_MAX_CONCURRENT_PER_IP: ${LLM_MAX_CONCURRENT_PER_IP:-1}
+      LLM_DAILY_TOKEN_BUDGET: ${LLM_DAILY_TOKEN_BUDGET:-1000000}
+      LLM_MAX_BODY_BYTES: ${LLM_MAX_BODY_BYTES:-131072}
+      LLM_INPUT_PRICE_PER_MILLION: ${LLM_INPUT_PRICE_PER_MILLION:-}
+      LLM_OUTPUT_PRICE_PER_MILLION: ${LLM_OUTPUT_PRICE_PER_MILLION:-}
+      LLM_PRICE_CURRENCY: ${LLM_PRICE_CURRENCY:-CNY}
+      LLM_ADMIN_TOKEN: ${LLM_ADMIN_TOKEN:-}
+      LLM_STREAM_USAGE: ${LLM_STREAM_USAGE:-off}
+      LLM_RATE_LIMIT_PER_HOUR: ${LLM_RATE_LIMIT_PER_HOUR:-40}
+      LLM_GLOBAL_RATE_LIMIT_PER_HOUR: ${LLM_GLOBAL_RATE_LIMIT_PER_HOUR:-300}
+      LLM_MAX_CONCURRENT: ${LLM_MAX_CONCURRENT:-4}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-1800}
+      LLM_STREAM: ${LLM_STREAM:-on}
+      LLM_GUARD: ${LLM_GUARD:-on}
+      LLM_GUARD_RETRY: ${LLM_GUARD_RETRY:-1}
+      LLM_GUARD_TEMPERATURE: ${LLM_GUARD_TEMPERATURE:-0.2}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 volumes:
-  mysql_data:
+  llm_usage:

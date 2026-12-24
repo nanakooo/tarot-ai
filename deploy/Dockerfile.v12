@@ -1,0 +1,2 @@
+FROM tarot-ai:ui-v11
+COPY frontend/dist /srv/frontend/dist

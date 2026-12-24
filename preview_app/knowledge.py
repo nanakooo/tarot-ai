@@ -28,13 +28,32 @@ MAX_CHARS = int(os.getenv("KB_MAX_CHARS", "3000"))
 TIMEOUT = float(os.getenv("KB_TIMEOUT", "2"))
 PROBE_TIMEOUT = 0.8
 
-# 从问题里猜一个场景，用来查 card_topics；猜不出就用 general
+# 从问题里猜一个场景，用来查 card_topics；猜不出就用 general。
+# 注意：数据表里的主题名是 career/wealth（见 card_topics.xlsx），
+# 检测器输出的是 work/money，查询时要做一层别名映射，否则场景补充永远查不到。
 TOPIC_RULES = (
     ("love", ("感情", "恋爱", "关系", "喜欢", "伴侣", "前任", "暧昧", "婚姻", "复合")),
     ("work", ("工作", "职业", "跳槽", "项目", "同事", "老板", "面试", "事业", "升职")),
     ("money", ("钱", "财务", "投资", "收入", "开销", "买房", "买车")),
     ("choice", ("要不要", "该不该", "选择", "决定", "取舍", "接不接", "选哪")),
     ("health", ("身体", "健康", "生病", "睡眠", "太累", "状态差")),
+)
+TOPIC_ALIAS = {"work": "career", "money": "wealth"}
+
+# 注入文本里给模型看的场景名，用中文比 work/money 这种内部键更好读
+TOPIC_LABEL = {
+    "love": "感情", "work": "工作", "career": "工作", "money": "金钱",
+    "wealth": "金钱", "choice": "选择", "health": "身体",
+}
+
+# 上面的规则只认「感情／恋爱／关系」这类显式字眼，但真实问法往往一个都不含：
+# 「他对我是什么感觉」「我们还有可能吗」「他在想什么」。这些一律落到 general，
+# 感情场景的资料就查不出来。所以补一层只在「猜不出任何主题」时才生效的兜底。
+# 放在兜底而不是主规则里，是为了不抢占工作／金钱／健康类问题。
+LOVE_HINTS = (
+    "他", "她", "我们", "对方", "表白", "分手", "在一起", "追",
+    "心里", "在意", "主动", "回消息", "约", "见面", "聊天", "感觉",
+    "想他", "想她", "暧昧", "异地",
 )
 
 _lock = threading.Lock()
@@ -97,6 +116,9 @@ def detect_topic(question: str) -> str:
     for topic, words in TOPIC_RULES:
         if any(word in text for word in words):
             return topic
+    # 一条主规则都没命中，再看是不是感情类问法（避免和上面抢工作／金钱／健康）
+    if any(word in text for word in LOVE_HINTS):
+        return "love"
     return "general"
 
 
@@ -119,6 +141,7 @@ def build_knowledge_block(context: Any) -> str:
 
     deck = _clean(context.get("deck")) or "tarot"
     topic = detect_topic(context.get("question"))
+    topic_alias = TOPIC_ALIAS.get(topic, topic)
     ph, marks = _ph(driver), _marks(driver, len(ids))
 
     try:
@@ -132,8 +155,8 @@ def build_knowledge_block(context: Any) -> str:
         topic_rows = _fetch(
             driver,
             f"""SELECT card_id, topic, meaning FROM card_topics
-                WHERE deck={ph} AND card_id IN ({marks}) AND topic IN ({ph}, 'general')""",
-            [deck, *ids, topic],
+                WHERE deck={ph} AND card_id IN ({marks}) AND topic IN ({ph}, {ph}, 'general')""",
+            [deck, *ids, topic, topic_alias],
         )
         combo_rows = _fetch(
             driver,
@@ -158,10 +181,12 @@ def build_knowledge_block(context: Any) -> str:
         return ""
 
     by_id = {row[0]: row for row in card_rows}
-    topics_by_id: dict[str, list[str]] = {}
+    name_of = {cid: (_clean(row[1]) or cid) for cid, row in by_id.items()}
+    topics_by_id: dict[str, list[tuple[str, str]]] = {}
     for _cid, _topic, meaning in topic_rows:
         if _clean(meaning):
-            topics_by_id.setdefault(_cid, []).append(_clean(meaning))
+            # 保留这一行自己的 topic：general 行不要被标成「场景补充（work）」
+            topics_by_id.setdefault(_cid, []).append((_clean(_topic), _clean(meaning)))
 
     lines = [
         "【牌语知识库 · 本次检索】",
@@ -191,12 +216,18 @@ def build_knowledge_block(context: Any) -> str:
             lines.append(f"  画面提示：{_clean(imagery)}")
         if _clean(advice):
             lines.append(f"  提醒：{_clean(advice)}")
-        for meaning in topics_by_id.get(_clean(card.get("id")), [])[:2]:
-            lines.append(f"  场景补充（{topic}）：{meaning}")
+        for row_topic, meaning in topics_by_id.get(_clean(card.get("id")), [])[:2]:
+            label = "通用补充" if row_topic == "general" else (
+                f"场景补充（{TOPIC_LABEL.get(row_topic, row_topic)}）"
+            )
+            lines.append(f"  {label}：{meaning}")
 
     for card_a, card_b, meaning in combo_rows:
         if _clean(meaning) and card_a != card_b:
-            lines.append(f"· 组合提示：{card_a} + {card_b} → {_clean(meaning)}")
+            # 组合行用牌名而不是 card_id，模型读到 major-13 这种内部编号没有意义
+            lines.append(
+                f"· 组合提示：{name_of.get(card_a, card_a)} + {name_of.get(card_b, card_b)} → {_clean(meaning)}"
+            )
 
     for title, body in note_rows:
         if _clean(body):

@@ -6,16 +6,10 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    allowedHosts: true,
+    // 本地开发和容器保持相同的 API 路由。
     proxy: {
-      // 本地开发把模型代理指向 preview_app（python main.py，端口 3001）
-      '/api/llm': { target: 'http://127.0.0.1:3001', changeOrigin: true },
-      '/api': { target: 'http://localhost:8080', changeOrigin: true },
+      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
     },
   },
-  preview: {
-    host: '0.0.0.0',
-    port: 4173,
-    allowedHosts: true,
-  },
+  preview: { port: 4173 },
 })

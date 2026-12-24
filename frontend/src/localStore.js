@@ -1,5 +1,5 @@
 // 游客模式的本机数据层：只保存个人档案。
-// 聊天记录单独存在 shike:chat:v1（见 chat.js），不随档案一起清除。
+// 聊天记录单独存在 shike:divination:v1（见 chat.js），不随档案一起清除。
 // 仍沿用旧的 STORE_KEY，老版本已经填过的档案可以直接接着用。
 import { DEFAULT_PROFILE } from './profileDefaults'
 

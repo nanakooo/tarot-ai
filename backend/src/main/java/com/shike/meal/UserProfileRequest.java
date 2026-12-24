@@ -2,6 +2,7 @@ package com.shike.meal;
 
 import jakarta.validation.constraints.*;
 
+/** 档案更新参数。范围注解只检查非空值，缺省字段在整体更新时可能被置空。 */
 public record UserProfileRequest(
         @Size(max = 30) String nickname,
         @Pattern(regexp = "female|male|other") String gender,

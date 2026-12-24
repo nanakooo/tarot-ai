@@ -2,7 +2,10 @@
 // 牌由用户自己在牌桌上抽：洗牌、抽牌完全在前端完成，结果作为「已知信息」写进发给模型的消息里，
 // 后端 /api/llm/chat 接口与模型配置保持不变。
 
+import { ICHING_CARDS } from './ichingCards.js'
+
 export const DECK_INFO = {
+  iching: { key: 'iching', name: '易经牌卡', short: '易经', total: 64, subtitle: '周易六十四卦 · 观象明理', hint: '以卦象整理处境、关键与行动，不设正逆位', hasReversed: false },
   tarot: {
     key: 'tarot', name: '塔罗牌', short: '塔罗', total: 78,
     subtitle: '78 张 · 大阿卡纳 22 + 小阿卡纳 56',
@@ -49,22 +52,94 @@ const SUITS = [
   { name: '星币', en: 'Pentacles', theme: '现实与资源' },
 ]
 
+// 牌名与顺序。顺序不能改：牌图按 TAROT_CARDS 的下标一一对应 t01~t78。
 const RANKS = [
-  { label: '王牌', en: 'Ace', num: 'A', up: '新的契机、能量刚起', rev: '能量没落地、时机未稳' },
-  { label: '二', en: 'Two', num: '2', up: '权衡与选择、初步配合', rev: '迟迟不决、两边拉扯' },
-  { label: '三', en: 'Three', num: '3', up: '初步成形、向外扩展', rev: '进度卡住、配合不顺' },
-  { label: '四', en: 'Four', num: '4', up: '稳定、休整、打好基础', rev: '停滞、守得太紧' },
-  { label: '五', en: 'Five', num: '5', up: '波动与考验、需要调整', rev: '消耗过去、开始缓和' },
-  { label: '六', en: 'Six', num: '6', up: '过渡与调和、得到支持', rev: '过渡不顺、旧模式反复' },
-  { label: '七', en: 'Seven', num: '7', up: '评估与坚持、面对选择', rev: '分心、想放弃、方向不明' },
-  { label: '八', en: 'Eight', num: '8', up: '推进与流动、节奏加快', rev: '卡顿、消息延迟' },
-  { label: '九', en: 'Nine', num: '9', up: '接近完成、韧性还在', rev: '疲惫、差一口气' },
-  { label: '十', en: 'Ten', num: '10', up: '一个阶段的顶点与承担', rev: '负担过重、需要放下' },
-  { label: '侍从', en: 'Page', num: 'P', up: '新消息、学习、试探', rev: '不成熟、消息不实' },
-  { label: '骑士', en: 'Knight', num: 'Kn', up: '行动、带着热情出发', rev: '急躁、三分钟热度' },
-  { label: '王后', en: 'Queen', num: 'Q', up: '成熟的内在力量、照顾', rev: '过度付出、边界模糊' },
-  { label: '国王', en: 'King', num: 'K', up: '掌控、担当、定方向', rev: '固执、控制过强' },
+  { label: '王牌', en: 'Ace', num: 'A' },
+  { label: '二', en: 'Two', num: '2' },
+  { label: '三', en: 'Three', num: '3' },
+  { label: '四', en: 'Four', num: '4' },
+  { label: '五', en: 'Five', num: '5' },
+  { label: '六', en: 'Six', num: '6' },
+  { label: '七', en: 'Seven', num: '7' },
+  { label: '八', en: 'Eight', num: '8' },
+  { label: '九', en: 'Nine', num: '9' },
+  { label: '十', en: 'Ten', num: '10' },
+  { label: '侍从', en: 'Page', num: 'P' },
+  { label: '骑士', en: 'Knight', num: 'Kn' },
+  { label: '王后', en: 'Queen', num: 'Q' },
+  { label: '国王', en: 'King', num: 'K' },
 ]
+
+// 小阿卡纳必须逐张定义牌义。旧版按「数字」套同一句模板，四个花色的「4」都是
+// 「稳定、休整、打好基础」，于是宝剑三（心碎）成了「初步成形」、宝剑十（谷底）
+// 成了「顶点与承担」、星币四（抓紧不放）成了「稳定」——资料本身是错的，
+// 模型再强也只能顺着错的讲，表现为绕开问题、不敢下判断。
+// 以下按 Rider-Waite-Smith 通行牌义逐张写：[正位, 逆位, 关键词]。
+const MINOR_MEANINGS = {
+  // 权杖（火 · 行动与热情）
+  'wands-A': ['新的火花、一次行动的冲动', '想法起不来、热情还没落地', '新火花 · 灵感点火 · 敢开第一枪'],
+  'wands-2': ['站在已有成果上规划下一步，还没走出门', '困在原地、计划迟迟不落地', '规划 · 观望 · 手里有张地图'],
+  'wands-3': ['船已出航，等回音，视野开始变大', '等待落空、计划受潮', '远景 · 等回音 · 先铺开'],
+  'wands-4': ['阶段性的安稳与庆祝，有了能落脚的地方', '安稳被打断、归属感不足', '安居 · 阶段性庆祝 · 有落脚处'],
+  'wands-5': ['多方较劲、人人想赢、场面混乱', '把争执压下去、内耗', '竞争 · 摩擦 · 各自较劲'],
+  'wands-6': ['被看见、赢下一局、得到认可', '认可落空、只是面子好看', '被看见 · 认可 · 赢了一局'],
+  'wands-7': ['守住阵地、以一对多', '撑不住、不想再争', '守住已有的 · 抵抗 · 别再扩张'],
+  'wands-8': ['事情快速推进、消息接连而来', '延误、节奏被打乱', '加速 · 消息接连 · 快到了'],
+  'wands-9': ['带伤坚持、守最后一道防线', '疲于防备、硬撑到头', '带伤撑着 · 最后防线 · 警惕'],
+  'wands-10': ['一个人扛太多、负担压到底', '担子放下，或彻底压垮', '承担过重 · 一个人扛 · 快到了'],
+  'wands-P': ['刚起步的热情、试探、好奇', '三分钟热度、消息不实', '刚起步 · 好奇 · 热情未成型'],
+  'wands-Kn': ['说走就走、热烈、冲动', '急躁、半途而废', '冲动出发 · 热烈 · 走得快'],
+  'wands-Q': ['自信、有感染力、敢站到台前', '自我怀疑、被比下去的感觉', '自信 · 有感染力 · 站到台前'],
+  'wands-K': ['有远见的主导者，敢定方向', '专断、急躁、只发号施令', '定方向 · 主导 · 有远见'],
+
+  // 圣杯（水 · 情感与关系）
+  'cups-A': ['情感的开始、心动、心里满了', '情感堵住、给不出也收不进', '心动 · 情感开始 · 心里满了'],
+  'cups-2': ['彼此回应、对等的关系', '不对等、一方热一方冷', '彼此回应 · 对等 · 结盟'],
+  'cups-3': ['庆祝、友谊、被一个圈子接纳', '社交疲惫、被排挤在圈外', '庆祝 · 友谊 · 被接纳'],
+  'cups-4': ['厌倦、麻木，对递过来的东西视而不见', '重新有了兴趣、愿意抬头看', '厌倦 · 视而不见 · 错过递来的'],
+  'cups-5': ['失落、遗憾，只盯着打翻的那几杯', '开始接受损失、看见还剩下的', '失落 · 遗憾 · 只看见失去的'],
+  'cups-6': ['旧人旧事、怀念、单纯的善意', '困在过去、旧模式重演', '旧人旧事 · 怀念 · 单纯'],
+  'cups-7': ['想要的太多反而迷失、幻想', '看清现实、开始做减法', '选项太多 · 幻想 · 分不清'],
+  'cups-8': ['主动离开，去找更值得的东西', '走不掉、舍不得、犹豫', '主动离开 · 去找更值得的 · 舍不得'],
+  'cups-9': ['心愿达成、满足、被好好款待', '表面满足，心里还是空', '心愿达成 · 满足 · 被款待'],
+  'cups-10': ['圆满、归属、一家人在一起', '表面圆满、期待落空', '圆满 · 归属 · 一家人'],
+  'cups-P': ['情感初萌、浪漫的试探、想说心里话', '情感不成熟、想太多不敢说', '情感初萌 · 试探 · 心里话'],
+  'cups-Kn': ['带着心意靠近、浪漫的邀约', '空头承诺、说了不做', '带着心意靠近 · 邀约 · 浪漫'],
+  'cups-Q': ['共情、体贴、能接住别人的情绪', '过度付出、情绪泛滥、丢了自己', '共情 · 体贴 · 能接住情绪'],
+  'cups-K': ['情绪成熟、包容、稳得住', '情绪操控、表面温和内里压着', '情绪成熟 · 包容 · 稳得住'],
+
+  // 宝剑（风 · 思绪与沟通）
+  'swords-A': ['看清真相、一个明确的判断', '思路混乱、被误导', '看清真相 · 明确判断 · 把话说明白'],
+  'swords-2': ['回避选择、蒙着眼先不做决定', '必须面对、僵局被打破', '回避选择 · 僵持 · 暂时不看'],
+  'swords-3': ['心碎、被刺伤、一个疼的事实', '伤口在愈合，但还没好', '心碎 · 被刺伤 · 疼的事实'],
+  'swords-4': ['停下来休息、暂停、恢复', '休不下来、被迫回到战场', '停下来休息 · 暂停 · 恢复'],
+  'swords-5': ['赢了争执却输了关系', '和解有门，但余波还在', '赢了却输了关系 · 争执的代价'],
+  'swords-6': ['离开困境、过渡、慢慢好转', '走不出去、旧问题跟着走', '离开困境 · 过渡 · 慢慢好转'],
+  'swords-7': ['隐瞒、绕开、不正面应对', '谎言被拆穿，或终于坦白', '隐瞒 · 绕开 · 不正面应对'],
+  'swords-8': ['被自己的想法困住，觉得无路可走', '松绑，看清其实有出口', '自我困住 · 觉得无路可走'],
+  'swords-9': ['深夜焦虑、担心过度、睡不着', '焦虑缓解，或恐惧落地后的疲惫', '焦虑 · 担心过度 · 夜里睡不着'],
+  'swords-10': ['彻底结束、谷底、不会更坏了', '触底回升，慢慢恢复', '彻底的结束 · 谷底 · 结束之后'],
+  'swords-P': ['打听、观察、好奇心', '多疑、传话、只看表面', '打听 · 观察 · 好奇心'],
+  'swords-Kn': ['直截了当、话说得快、不修饰', '口不择言、鲁莽', '直截了当 · 快速推进 · 不加修饰'],
+  'swords-Q': ['清醒、有边界、说话有分量', '刻薄、冷漠、防御过头', '清醒 · 有边界 · 说话有分量'],
+  'swords-K': ['理性、公正、按规矩办事', '专断、冷酷、拿道理压人', '理性 · 公正 · 按规矩办事'],
+
+  // 星币（土 · 现实与资源）
+  'pentacles-A': ['实实在在的机会、一笔能落地的资源', '机会没抓住、投入落不下去', '实实在在的机会 · 能落地 · 一笔资源'],
+  'pentacles-2': ['两手兼顾、灵活调度', '顾不过来、拆东补西', '两手兼顾 · 灵活调度 · 有点失衡'],
+  'pentacles-3': ['协作、专业被认可、一起把事做成', '配合不顺、水平不被看见', '协作 · 专业被认可 · 一起做成'],
+  'pentacles-4': ['抓住不放、守着已有的、因为怕失去而封闭', '开始松手，或失去控制', '抓住不放 · 占有 · 怕失去而封闭'],
+  'pentacles-5': ['困顿、被排除在外、需要开口求助', '走出困境、愿意接受帮助', '困顿 · 被排除在外 · 需要求助'],
+  'pentacles-6': ['给与受的平衡，有人愿意帮你', '施与受失衡、人情带着条件', '给予与接受 · 有人愿意帮 · 需要平衡'],
+  'pentacles-7': ['等待收成、评估投入值不值', '白费力气、收益不如预期', '等待收成 · 评估投入 · 值不值'],
+  'pentacles-8': ['专注打磨、日复一日的手艺', '敷衍、重复却没有长进', '专注打磨 · 日复一日 · 手艺'],
+  'pentacles-9': ['独立自足、享受自己的成果', '表面光鲜、心里不安', '独立自足 · 享受成果 · 一个人也好'],
+  'pentacles-10': ['家族、富足、长久的积累', '家事纠纷、根基动摇', '长久积累 · 富足 · 家族'],
+  'pentacles-P': ['务实的学习、开始攒本事', '眼高手低、不切实际', '务实学习 · 开始攒本事'],
+  'pentacles-Kn': ['稳扎稳打、可靠、按部就班', '死板、太慢、停滞', '稳扎稳打 · 可靠 · 按部就班'],
+  'pentacles-Q': ['务实又温暖，把日子照顾得好', '操心过度、被琐事困住', '务实又温暖 · 照顾生活'],
+  'pentacles-K': ['资源掌控、事业有成、扛得起', '固执、物质至上、抓着资源不放', '掌控资源 · 事业有成 · 扛得起'],
+}
 
 const TAROT_MAJOR = MAJOR.map(([num, name, en, upright, reversed]) => ({
   id: `major-${num}`, num, name, en,
@@ -72,17 +147,21 @@ const TAROT_MAJOR = MAJOR.map(([num, name, en, upright, reversed]) => ({
   keywords: upright,
 }))
 
-const TAROT_MINOR = SUITS.flatMap((suit) => RANKS.map((rank) => ({
-  id: `minor-${suit.en.toLowerCase()}-${rank.num}`,
-  num: rank.num,
-  name: `${suit.name}${rank.label}`,
-  en: `${rank.en} of ${suit.en}`,
-  arcana: '小阿卡纳',
-  suit: suit.name,
-  upright: `${rank.up}（${suit.theme}）`,
-  reversed: `${rank.rev}（${suit.theme}）`,
-  keywords: `${suit.theme} · ${rank.up}`,
-})))
+const TAROT_MINOR = SUITS.flatMap((suit) => RANKS.map((rank) => {
+  const key = `${suit.en.toLowerCase()}-${rank.num}`
+  const [upright, reversed, kw] = MINOR_MEANINGS[key]
+  return {
+    id: `minor-${key}`,
+    num: rank.num,
+    name: `${suit.name}${rank.label}`,
+    en: `${rank.en} of ${suit.en}`,
+    arcana: '小阿卡纳',
+    suit: suit.name,
+    upright,
+    reversed,
+    keywords: `${suit.theme} · ${kw}`,
+  }
+}))
 
 const LENORMAND_RAW = [
   [1, '骑士', 'Rider', '消息、来访、新动向'],
@@ -126,6 +205,7 @@ const LENORMAND_RAW = [
 const LENORMAND = LENORMAND_RAW.map(([num, name, en, keywords]) => ({
   id: `len-${num}`, num: String(num), name, en,
   keywords, upright: keywords, reversed: '',
+  image: `cards/lenormand/l${String(num).padStart(2, '0')}.webp`,
 }))
 
 // 塔罗牌图：伟特（Rider-Waite）牌面，来源「公众号：第19号牌」的 78 张牌图。
@@ -137,21 +217,42 @@ const TAROT_CARDS = [...TAROT_MAJOR, ...TAROT_MINOR].map((card, index) => ({
   image: `cards/tarot/t${String(index + 1).padStart(2, '0')}.webp`,
 }))
 
-export const DECKS = { tarot: TAROT_CARDS, lenormand: LENORMAND }
+export const DECKS = { iching: ICHING_CARDS, tarot: TAROT_CARDS, lenormand: LENORMAND }
+
+// 历史记录可能保存于补充牌图之前，按稳定的牌 ID 找回新资源，不改原始牌面和正逆位。
+export function cardImage(card) {
+  if (card?.image) return card.image
+  if (!card?.id) return ''
+  return Object.values(DECKS).flat().find(item => item.id === card.id)?.image || ''
+}
 
 export const SPREAD_OPTIONS = [
   { count: 1, label: '单张', desc: '一句话指引' },
   { count: 3, label: '三张', desc: '看前因后果' },
+  { count: 5, label: '二选一', desc: '五张牌比较 A/B', tarotOnly: true },
 ]
 
-export function positionsFor(deckKey, count) {
+// 三张塔罗牌阵可按主题切换；雷诺曼保留其独立的三牌组合读法。
+export const TAROT_LAYOUTS = {
+  timeline: { label: '时间流', positions: ['过去', '现在', '未来'] },
+  relationship: { label: '感情关系', positions: ['我的感受', '互动状态', '关系建议'] },
+  career: { label: '事业发展', positions: ['当前处境', '挑战', '发展建议'] },
+  action: { label: '行动建议', positions: ['问题', '阻碍', '行动'] },
+}
+
+export const CHOICE_POSITIONS = ['当前处境', 'A 的发展', 'A 的走向', 'B 的发展', 'B 的走向']
+export function positionsFor(deckKey, count, layout = 'timeline') {
+  if (deckKey === 'tarot' && count === 5) return CHOICE_POSITIONS
+  if (deckKey === 'iching') return count === 1 ? ['此刻卦象'] : ['处境', '关键', '行动']
   if (count === 1) return deckKey === 'tarot' ? ['此刻的指引'] : ['此刻的讯息']
-  if (deckKey === 'tarot') return ['过去', '现在', '未来']
+  if (deckKey === 'tarot') return (TAROT_LAYOUTS[layout] || TAROT_LAYOUTS.timeline).positions
   return ['背景', '核心', '走向']
 }
 
-export function spreadLabel(deckKey, count) {
-  return count === 1 ? '单张指引' : (deckKey === 'tarot' ? '三张 · 过去 / 现在 / 未来' : '三张 · 背景 / 核心 / 走向')
+export function spreadLabel(deckKey, count, layout = 'timeline') {
+  if (deckKey === 'tarot' && count === 5) return '二选一 · 五张牌阵'
+  if (deckKey === 'iching') return count === 1 ? '一卦观心' : '三卦明势 · 处境 / 关键 / 行动'
+  return count === 1 ? '单张指引' : (deckKey === 'tarot' ? `${(TAROT_LAYOUTS[layout] || TAROT_LAYOUTS.timeline).label} · ${positionsFor(deckKey, count, layout).join(' / ')}` : '三张 · 背景 / 核心 / 走向')
 }
 
 function randomInt(size) {
@@ -159,7 +260,9 @@ function randomInt(size) {
   const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : null
   if (cryptoObj?.getRandomValues) {
     const buffer = new Uint32Array(1)
-    cryptoObj.getRandomValues(buffer)
+    // 拒绝超过整倍数的尾区间，避免取模产生微小的抽牌偏差。
+    const limit = Math.floor(0x100000000 / size) * size
+    do { cryptoObj.getRandomValues(buffer) } while (buffer[0] >= limit)
     return buffer[0] % size
   }
   return Math.floor(Math.random() * size)
@@ -183,16 +286,19 @@ export function shuffleDeck({ deckKey = 'tarot', allowReversed = true } = {}) {
 }
 
 /** 按用户抽出的先后顺序生成牌阵；picks 是 shuffleDeck 里被选中的牌。 */
-export function buildSpread({ deckKey = 'tarot', picks = [], question = '' } = {}) {
+export function buildSpread({ deckKey = 'tarot', picks = [], question = '', layout = 'timeline', choices = [] } = {}) {
   const key = DECK_INFO[deckKey] ? deckKey : 'tarot'
-  const size = picks.length === 3 ? 3 : 1
-  const positions = positionsFor(key, size)
+  const size = key === 'tarot' && (layout === 'choice' || picks.length === 5) ? 5 : picks.length === 3 ? 3 : 1
+  const selectedLayout = size === 5 ? 'choice' : key === 'tarot' && size === 3 && Object.hasOwn(TAROT_LAYOUTS, layout) ? layout : 'timeline'
+  const positions = positionsFor(key, size, selectedLayout)
   return {
     deck: key,
     deckName: DECK_INFO[key].name,
     deckShort: DECK_INFO[key].short,
     count: size,
-    spreadLabel: spreadLabel(key, size),
+    spreadLabel: spreadLabel(key, size, selectedLayout),
+    layout: selectedLayout,
+    ...(size === 5 ? { choices: choices.map(value => String(value).trim()) } : {}),
     question: String(question || '').trim(),
     cards: picks.slice(0, size).map((card, index) => ({ ...card, position: positions[index] })),
     at: Date.now(),
@@ -201,7 +307,7 @@ export function buildSpread({ deckKey = 'tarot', picks = [], question = '' } = {
 
 export function cardMeaning(card) {
   if (!card) return ''
-  if (card.deck === 'lenormand') return card.keywords || card.upright
+  if (card.deck === 'lenormand' || card.deck === 'iching') return card.keywords || card.upright
   return card.isReversed ? (card.reversed || card.upright) : (card.upright || card.keywords)
 }
 

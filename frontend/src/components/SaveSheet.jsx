@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Download, Share2, X } from 'lucide-react'
+import { useModalDialog } from '../useModalDialog'
 import { canShareImage, renderSpreadImage, shareImage, spreadImageName } from '../saveCard'
 
 /** 保存到相册：生成图片后给长按保存、下载、系统分享（可存相册）三条路。 */
 export default function SaveSheet({ spread, onClose }) {
   const [state, setState] = useState({ status: 'loading', dataUrl: '', blob: null, error: '' })
   const [shareError, setShareError] = useState('')
+  const dialogRef = useRef(null)
+  useModalDialog(dialogRef)
 
   useEffect(() => {
     let alive = true
@@ -33,7 +36,7 @@ export default function SaveSheet({ spread, onClose }) {
   }
 
   return (
-    <div className="save-overlay" role="dialog" aria-modal="true" aria-label="保存到相册" onClick={onClose}>
+    <dialog ref={dialogRef} className="save-overlay" aria-label="保存到相册" onCancel={event => { event.preventDefault(); onClose() }} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
       <div className="save-sheet" onClick={(event) => event.stopPropagation()}>
         <header className="save-head">
           <h3>保存到相册</h3>
@@ -63,6 +66,6 @@ export default function SaveSheet({ spread, onClose }) {
           </>
         )}
       </div>
-    </div>
+    </dialog>
   )
 }

@@ -2,7 +2,9 @@
 // 浏览器没有直接写相册的权限，所以走三条路：系统分享菜单（可「存储图像」）、
 // 下载按钮、以及在微信等内置浏览器里长按图片保存。
 
-import { cardMeaning } from './decks.js'
+import { cardMeaning, cardImage } from './decks.js'
+import { tarotRomanRank } from './tarotNumbers.js'
+import { CHOICE_CELLS, choiceLabel } from './choiceLayout.js'
 
 const CARD_RATIO = 905 / 543
 const FONT_SERIF = '"Noto Serif SC", "Songti SC", serif'
@@ -58,8 +60,10 @@ async function drawCard(ctx, card, deckKey, x, y, width, height) {
   roundRectPath(ctx, x, y, width, height, 18)
   ctx.clip()
 
-  if (card.image) {
-    const image = await loadImage(`${import.meta.env.BASE_URL}${card.image}`)
+  const imagePath = cardImage(card)
+  // 更新部署期间如果某张图暂时无法加载，仍然允许保存文字牌面。
+  const image = imagePath ? await loadImage(`${import.meta.env.BASE_URL}${imagePath}`).catch(() => null) : null
+  if (image) {
     if (deckKey === 'tarot' && card.isReversed) {
       // 逆位：整张牌面转 180°
       ctx.translate(x + width / 2, y + height / 2)
@@ -69,7 +73,7 @@ async function drawCard(ctx, card, deckKey, x, y, width, height) {
       ctx.drawImage(image, x, y, width, height)
     }
   } else {
-    // 雷诺曼暂无牌图：画一张文字牌面
+    // 缺少图像时画文字牌面，兼容旧记录。
     const gradient = ctx.createLinearGradient(x, y, x + width, y + height)
     gradient.addColorStop(0, '#332b57')
     gradient.addColorStop(0.52, '#4a3c7d')
@@ -98,6 +102,27 @@ async function drawCard(ctx, card, deckKey, x, y, width, height) {
   ctx.strokeStyle = 'rgba(201,166,92,.7)'
   ctx.lineWidth = 3
   ctx.stroke()
+  // Paint after restoring the image rotation so reverse cards retain readable numbers.
+  const numeral = deckKey === 'tarot' ? tarotRomanRank(card) : (/^len-([1-9]|[12][0-9]|3[0-6])$/.exec(card.id || '')?.[1] || '')
+  if (numeral) {
+    const fontSize = Math.round(width * .068)
+    ctx.font = `700 ${fontSize}px Georgia, serif`
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'center'
+    const pad = Math.round(width * .027)
+    const w = ctx.measureText(numeral).width + pad * 2
+    const h = fontSize + pad
+    const bx = x + width - pad - w
+    const by = y + pad
+    roundRectPath(ctx, bx, by, w, h, 5)
+    ctx.fillStyle = '#17151f'
+    ctx.fill()
+    ctx.strokeStyle = '#dfc18a'
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.fillStyle = '#f1dcb0'
+    ctx.fillText(numeral, bx + w / 2, by + h / 2)
+  }
   ctx.restore()
 }
 
@@ -109,12 +134,16 @@ export async function renderSpreadImage(spread) {
   const width = 1080
   const padding = 60
   const gap = 36
-  const cardWidth = cards.length === 1 ? 480 : (width - padding * 2 - gap * (cards.length - 1)) / cards.length
+  const isChoice = spread.deck === 'tarot' && cards.length === 5
+  const cardWidth = isChoice ? 252 : cards.length === 1 ? 480 : (width - padding * 2 - gap * (cards.length - 1)) / cards.length
   const cardHeight = cardWidth * CARD_RATIO
   const headerHeight = 168
   const metaHeight = 196
   const footerHeight = 170
-  const height = Math.round(headerHeight + cardHeight + metaHeight + footerHeight)
+  const rowHeight = cardHeight + metaHeight + 28
+  const branchGap = 78
+  const contentHeight = isChoice ? rowHeight * 3 + branchGap : cardHeight + metaHeight
+  const height = Math.round(headerHeight + contentHeight + footerHeight)
 
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -133,10 +162,21 @@ export async function renderSpreadImage(spread) {
   ctx.font = `400 24px ${FONT_SANS}`
   ctx.fillText(`${spread.deckName} · ${spread.spreadLabel}`, width / 2, 118)
 
+  if (isChoice) {
+    const labelY = headerHeight + rowHeight + 7
+    ctx.strokeStyle = '#b3a17f'
+    ctx.lineWidth = 2
+    ctx.beginPath(); ctx.moveTo(width / 2, labelY - 15); ctx.lineTo(width / 2, labelY - 5); ctx.moveTo(width / 4, labelY - 5); ctx.lineTo(width * 3 / 4, labelY - 5); ctx.stroke()
+    ctx.font = `600 24px ${FONT_SANS}`
+    ctx.fillStyle = '#4b3f7a'
+    for (let i = 0; i < 2; i++) drawCenteredLines(ctx, wrapLines(ctx, choiceLabel(spread.choices, i), 440, 2), width * (i === 0 ? .25 : .75), labelY, 30)
+  }
+
   for (let index = 0; index < cards.length; index += 1) {
     const card = cards[index]
-    const x = padding + index * (cardWidth + gap)
-    const y = headerHeight
+    const cell = isChoice ? CHOICE_CELLS[index] : null
+    const x = cell ? width * (.25 + cell.column * .25) - cardWidth / 2 : padding + index * (cardWidth + gap)
+    const y = cell ? headerHeight + cell.row * rowHeight + (cell.row ? branchGap : 0) : headerHeight
     await drawCard(ctx, card, spread.deck, x, y, cardWidth, cardHeight)
 
     const centerX = x + cardWidth / 2
@@ -164,7 +204,7 @@ export async function renderSpreadImage(spread) {
     drawCenteredLines(ctx, wrapLines(ctx, cardMeaning({ ...card, deck: spread.deck }), cardWidth, 2), centerX, cursor, 30)
   }
 
-  let footerY = headerHeight + cardHeight + metaHeight
+  let footerY = headerHeight + contentHeight
   if (spread.question) {
     ctx.fillStyle = '#514a68'
     ctx.font = `500 24px ${FONT_SERIF}`

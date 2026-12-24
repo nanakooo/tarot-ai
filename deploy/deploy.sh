@@ -78,7 +78,7 @@ docker compose -f "$COMPOSE_FILE" up -d --build --remove-orphans
 
 echo "==> 等待服务就绪"
 WEB_PORT=$(grep -E '^WEB_PORT=' .env | cut -d= -f2 | tr -d ' "' || true)
-WEB_PORT="${WEB_PORT:-4173}"
+if [ "$MODE" = "lite" ]; then WEB_PORT="${WEB_PORT:-80}"; else WEB_PORT="${WEB_PORT:-4173}"; fi
 OK="no"
 for i in $(seq 1 30); do
   if curl -fsS --max-time 3 "http://127.0.0.1:${WEB_PORT}/api/health" >/dev/null 2>&1; then
@@ -95,7 +95,7 @@ echo
 if [ "$OK" = "yes" ]; then
   echo "健康检查通过 ✅"
   echo "   本机访问: http://127.0.0.1:${WEB_PORT}"
-  echo "   公网访问: http://<服务器公网IP>:${WEB_PORT}（需放行防火墙/安全组）"
+  echo "   默认本机绑定，请通过 HTTPS 反向代理访问；显式 WEB_BIND=0.0.0.0 才能直接公网访问。"
   echo "   推荐做法: 宝塔新建站点 → 反向代理到 http://127.0.0.1:${WEB_PORT} → 申请 SSL"
 else
   echo "健康检查未通过，请查看日志：docker compose -f $COMPOSE_FILE logs --tail=100" >&2

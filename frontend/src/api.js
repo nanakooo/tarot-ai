@@ -14,10 +14,6 @@ export function setDataMode(mode) {
   dataMode = mode === 'cloud' ? 'cloud' : 'guest'
 }
 
-export function getDataMode() {
-  return dataMode
-}
-
 export function setCurrentUser(user) {
   currentUserName = user?.name || null
 }
@@ -66,14 +62,10 @@ const cloudApi = {
     const { data: existing, error: readError } = await cloud.database.from(PROFILE_TABLE).select('id').maybeSingle()
     if (readError) throw new Error(friendlyError(readError))
 
-    if (existing) {
-      const { data, error } = await cloud.database.from(PROFILE_TABLE).update(row).eq('id', existing.id).select()
-      if (error) throw new Error(friendlyError(error))
-      if (!Array.isArray(data) || data.length === 0) throw new Error('档案没有保存成功，请刷新后重试')
-      return toProfile(data[0])
-    }
-
-    const { data, error } = await cloud.database.from(PROFILE_TABLE).insert(row).select()
+    // 新增和修改只在写入动作上不同，统一检查返回结果。
+    const table = cloud.database.from(PROFILE_TABLE)
+    const operation = existing ? table.update(row).eq('id', existing.id) : table.insert(row)
+    const { data, error } = await operation.select()
     if (error) throw new Error(friendlyError(error))
     if (!Array.isArray(data) || data.length === 0) throw new Error('档案没有保存成功，请刷新后重试')
     return toProfile(data[0])
@@ -96,9 +88,9 @@ export async function migrateGuestData() {
     .maybeSingle()
   if (error) throw new Error(friendlyError(error))
 
-  if (!existingProfile && store.profile) {
-    await cloudApi.updateProfile(store.profile)
-  }
+  // 云端已有资料时不覆盖，也保留本机副本，避免误报“已同步”。
+  if (existingProfile || !store.profile) return { migrated: false }
+  await cloudApi.updateProfile(store.profile)
   clearGuestStore()
-  return { migrated: Boolean(store.profile) }
+  return { migrated: true }
 }

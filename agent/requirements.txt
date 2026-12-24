@@ -1,5 +1,10 @@
+# 两种部署共用依赖。rsa 扩展用于 MySQL 8 的密码认证。
 fastapi==0.115.6
-uvicorn[standard]==0.34.0
-langchain==0.3.14
-langchain-openai==0.2.14
+uvicorn==0.34.0
 pydantic==2.10.4
+PyMySQL[rsa]==1.1.1
+langchain-openai==0.2.14
+langchain-core==0.3.86
+openai==1.109.1
+httpx[socks]==0.28.1
+python-dotenv==1.0.1

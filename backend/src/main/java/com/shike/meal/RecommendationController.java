@@ -3,6 +3,7 @@ package com.shike.meal;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
+/** 旧饮食接口。today 优先用缓存，refresh 主动请求新的菜品。 */
 @RestController
 @RequestMapping("/api/recommendation")
 public class RecommendationController {

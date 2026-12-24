@@ -6,7 +6,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/shike?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
     username: ${DB_USERNAME:shike}
-    password: ${DB_PASSWORD:shike123}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: update
@@ -14,6 +14,7 @@ spring:
   jackson:
     time-zone: Asia/Shanghai
 agent:
-  base-url: ${AGENT_BASE_URL:http://localhost:8000}
+  # 仅在部署旧饮食推荐服务时填写。塔罗 Agent 没有 /recommend。
+  base-url: ${AGENT_BASE_URL:}
   # 推理型模型单次推荐可能需要 80s+，需大于 Agent 的 LLM_TIMEOUT
   read-timeout-ms: ${AGENT_READ_TIMEOUT_MS:180000}

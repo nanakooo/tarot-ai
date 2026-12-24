@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import java.time.LocalDateTime;
 
+/** 旧版单用户档案。这里的默认值用于第一次创建，与前端云档案分开存储。 */
 @Data
 @Entity
 @Table(name = "user_profiles")

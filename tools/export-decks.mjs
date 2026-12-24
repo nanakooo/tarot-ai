@@ -50,13 +50,19 @@ const topics = [
 
 const notes = [
   { id: 1, scope: 'global', title: '解牌基调', body: '把牌当成整理思路的镜子，不给绝对结论；用「看起来」「像是在提醒」这类说法，不用「一定」「注定」。' },
-  { id: 2, scope: 'tarot', title: '逆位怎么处理', body: '逆位只表示这股能量还没完全展开、需要慢一点，不等于坏结果；正位一律按舒展顺畅来讲，不要混用逆位措辞。' },
+  { id: 2, scope: 'tarot', title: '逆位怎么处理', body: '正逆位以本次抽牌为准，按对应释义结合问题解释，不把正逆位简单等同于好坏。' },
   { id: 3, scope: 'lenormand', title: '雷诺曼的落点', body: '雷诺曼要落在具体的事、人和时间感上，别讲得太抽象；牌与牌相邻时要连起来读。' },
 ]
 
 fs.mkdirSync(path.dirname(seedPath), { recursive: true })
 fs.mkdirSync(path.dirname(sqlPath), { recursive: true })
-fs.writeFileSync(seedPath, JSON.stringify({ cards, topics, notes }, null, 2), 'utf8')
+// 旧导出流程不应抹掉独立生成的易经原典、场景、组合。
+const oldSeed = fs.existsSync(seedPath) ? JSON.parse(fs.readFileSync(seedPath, 'utf8')) : {}
+const ichingCards = (oldSeed.cards || []).filter(c => c.deck === 'iching')
+const ichingTopics = (oldSeed.topics || []).filter(c => c.deck === 'iching')
+const ichingNotes = (oldSeed.notes || []).filter(c => c.scope === 'iching')
+const ichingCombos = (oldSeed.combos || []).filter(c => c.deck === 'iching')
+fs.writeFileSync(seedPath, JSON.stringify({ cards: [...cards, ...ichingCards], topics: [...topics, ...ichingTopics], notes: [...notes, ...ichingNotes], combos: ichingCombos }, null, 2), 'utf8')
 
 const q = (value) => `'${String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "''")}'`
 const values = (rows, cols) => rows.map((row) => `(${cols.map((c) => q(row[c])).join(',')})`).join(',\n')

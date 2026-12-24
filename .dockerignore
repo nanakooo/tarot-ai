@@ -1,0 +1,22 @@
+# 只发送参与构建的文件。根目录 .env、Git 历史、本机依赖都不进入构建上下文。
+**
+!agent/
+!agent/app/
+!agent/app/*.py
+!agent/app/routes/
+!agent/app/routes/*.py
+!agent/requirements.txt
+!preview_app/
+!preview_app/data/
+!preview_app/data/tarot_kb.db
+!preview_app/main.py
+!knowledge/
+!knowledge/cards_seed.json
+!frontend/
+!frontend/package*.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/
+!frontend/src/**
+!frontend/public/
+!frontend/public/**

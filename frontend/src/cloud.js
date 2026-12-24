@@ -26,11 +26,6 @@ export function friendlyError(error) {
   return message || '服务暂时不可用，请稍后重试'
 }
 
-export function unwrap(result) {
-  if (result?.error) throw new Error(friendlyError(result.error))
-  return result?.data
-}
-
 function clearCallbackParams() {
   const url = new URL(window.location.href)
   CALLBACK_KEYS.forEach((key) => url.searchParams.delete(key))
