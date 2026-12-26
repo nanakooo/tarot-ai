@@ -212,7 +212,7 @@ MINORS: dict[str, tuple[str, str]] = {
 
 SUIT_ELEMENT = {"wands": "火", "cups": "水", "swords": "风", "pentacles": "土"}
 
-# ---------------------------------------------------------------- 雷诺曼 36
+# ---------------------------------------------------------------- 雷诺曼 34
 LENORMAND: dict[str, tuple[str, str]] = {
     "len-1": ("骑手骑白马向画面右侧行进", "等消息到齐再动手，先别抢跑"),
     "len-2": ("一株四叶草", "顺手把眼前这个小机会接住"),
@@ -241,8 +241,6 @@ LENORMAND: dict[str, tuple[str, str]] = {
     "len-25": ("一枚戒指", "把口头约定落成明确的说法"),
     "len-26": ("一本合上的书", "先把不知道的部分查清楚"),
     "len-27": ("一封信", "把要说的事写成文字再发"),
-    "len-28": ("一个男人的侧影", "先确认这个人在这件事里的位置"),
-    "len-29": ("一个女人的侧影", "先确认这个人在这件事里的位置"),
     "len-30": ("一束百合", "慢下来，让事情自然成熟"),
     "len-31": ("一轮太阳", "把这件事放到明面上做"),
     "len-32": ("一轮月亮", "留意别人的评价，但别被它定义"),
@@ -872,7 +870,7 @@ def build_sql() -> str:
     out.append("")
 
     # ---- cards：雷诺曼
-    out.append("-- ========== 3/4 cards：雷诺曼 36 张（imagery / advice；不填 element / astrology） ==========")
+    out.append("-- ========== 3/4 cards：雷诺曼 34 张（imagery / advice；不填 element / astrology） ==========")
     for cid, (imagery, advice) in LENORMAND.items():
         out.append(
             "UPDATE cards SET imagery={i}, advice={d} "

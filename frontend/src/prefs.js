@@ -13,7 +13,7 @@ export const DEFAULT_PREFS = {
 export const DECK_CHOICES = [
   { value: 'iching', label: '易经牌卡', desc: '64 卦 · 观象明理' },
   { value: 'tarot', label: '塔罗牌', desc: '78 张 · 看心境与过程' },
-  { value: 'lenormand', label: '雷诺曼牌', desc: '36 张 · 看具体的事' },
+  { value: 'lenormand', label: '雷诺曼牌', desc: '34 张 · 看具体的事' },
 ]
 
 export const STYLE_CHOICES = [

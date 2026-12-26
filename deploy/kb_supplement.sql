@@ -89,7 +89,7 @@ UPDATE cards SET upright='稳扎稳打、可靠、按部就班', reversed='死�
 UPDATE cards SET upright='务实又温暖，把日子照顾得好', reversed='操心过度、被琐事困住', keywords='现实与资源 · 务实又温暖 · 照顾生活', element='土', imagery='王后坐在花园里，怀里抱着星币，脚边有只兔子', advice='先把自己的日子理顺，再去照顾别人' WHERE deck='tarot' AND card_id='minor-pentacles-Q';
 UPDATE cards SET upright='资源掌控、事业有成、扛得起', reversed='固执、物质至上、抓着资源不放', keywords='现实与资源 · 掌控资源 · 事业有成 · 扛得起', element='土', imagery='国王坐在公牛头装饰的宝座上，手持权杖和星币，脚下是葡萄园', advice='用长期的眼光经营，别被短期数字牵着走' WHERE deck='tarot' AND card_id='minor-pentacles-K';
 
--- ========== 3/4 cards：雷诺曼 36 张（imagery / advice；不填 element / astrology） ==========
+-- ========== 3/4 cards：雷诺曼 34 张（imagery / advice；不填 element / astrology） ==========
 UPDATE cards SET imagery='骑手骑白马向画面右侧行进', advice='等消息到齐再动手，先别抢跑' WHERE deck='lenormand' AND card_id='len-1';
 UPDATE cards SET imagery='一株四叶草', advice='顺手把眼前这个小机会接住' WHERE deck='lenormand' AND card_id='len-2';
 UPDATE cards SET imagery='一艘帆船在海面航行', advice='把眼光放远一点，现在不必急着落地' WHERE deck='lenormand' AND card_id='len-3';
@@ -117,8 +117,6 @@ UPDATE cards SET imagery='一颗心', advice='先分清是喜欢还是习惯' WH
 UPDATE cards SET imagery='一枚戒指', advice='把口头约定落成明确的说法' WHERE deck='lenormand' AND card_id='len-25';
 UPDATE cards SET imagery='一本合上的书', advice='先把不知道的部分查清楚' WHERE deck='lenormand' AND card_id='len-26';
 UPDATE cards SET imagery='一封信', advice='把要说的事写成文字再发' WHERE deck='lenormand' AND card_id='len-27';
-UPDATE cards SET imagery='一个男人的侧影', advice='先确认这个人在这件事里的位置' WHERE deck='lenormand' AND card_id='len-28';
-UPDATE cards SET imagery='一个女人的侧影', advice='先确认这个人在这件事里的位置' WHERE deck='lenormand' AND card_id='len-29';
 UPDATE cards SET imagery='一束百合', advice='慢下来，让事情自然成熟' WHERE deck='lenormand' AND card_id='len-30';
 UPDATE cards SET imagery='一轮太阳', advice='把这件事放到明面上做' WHERE deck='lenormand' AND card_id='len-31';
 UPDATE cards SET imagery='一轮月亮', advice='留意别人的评价，但别被它定义' WHERE deck='lenormand' AND card_id='len-32';

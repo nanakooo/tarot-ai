@@ -7,6 +7,8 @@ agent/.venv*/
 *.pyc
 .preview-data/
 .tools/
+.workbuddy-ai/memory/
+frontend/preview.log
 preview_app/*.db
 preview_app/__pycache__/
 .DS_Store

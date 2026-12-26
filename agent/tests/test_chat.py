@@ -50,7 +50,7 @@ class ReadingTest(unittest.TestCase):
         self.assertNotIn("感情参考", text)
         self.context.question = "前任会复合吗"
         self.assertIn("感情参考", knowledge.build_knowledge_block(self.context))
-        self.assertEqual(knowledge.status()["cards"], 178)
+        self.assertEqual(knowledge.status()["cards"], 176)
 
     def test_depth_and_case_integration(self):
         payload = ChatRequest(messages=[{"role": "user", "content": "【本次抽牌结果】星币八正位"}],

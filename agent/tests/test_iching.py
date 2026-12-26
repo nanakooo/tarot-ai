@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 class IChingTests(unittest.TestCase):
     def test_database(self):
         with sqlite3.connect(ROOT/'preview_app/data/tarot_kb.db') as conn:
-            self.assertEqual(dict(conn.execute('SELECT deck, COUNT(*) FROM cards GROUP BY deck')),{'iching':64,'tarot':78,'lenormand':36})
+            self.assertEqual(dict(conn.execute('SELECT deck, COUNT(*) FROM cards GROUP BY deck')),{'iching':64,'tarot':78,'lenormand':34})
             self.assertEqual(conn.execute("SELECT count(*) FROM card_topics WHERE deck='iching'").fetchone()[0],256)
             self.assertEqual(conn.execute("SELECT count(*) FROM card_combos WHERE deck='iching'").fetchone()[0],10)
             self.assertEqual(conn.execute("SELECT count(*) FROM cards WHERE deck='iching' AND reversed='' AND image LIKE 'cards/iching/%'").fetchone()[0],64)

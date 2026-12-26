@@ -109,7 +109,7 @@ export default function ProfilePage({ profile, prefs, onPrefsChange, onSaved, no
           value={prefs.deck}
           onChange={(deck) => onPrefsChange({ deck })}
         />
-        <p className="field-hint">塔罗 78 张，含大阿卡纳与小阿卡纳，可开逆位；雷诺曼 36 张，更贴近日常具体的事。</p>
+        <p className="field-hint">塔罗 78 张，含大阿卡纳与小阿卡纳，可开逆位；雷诺曼 34 张，更贴近日常具体的事。</p>
       </section>
 
       <section className="form-section settings-section">

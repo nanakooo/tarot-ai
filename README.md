@@ -1,6 +1,6 @@
 # 牌语 · 源码和学习指南
 
-第一次运行建议用轻量版。React 负责抽牌和展示，Python 负责查牌意、组织提示词和调用模型。内置 SQLite 有 78 张塔罗牌和 36 张雷诺曼牌。只运行塔罗应用时无需启动 Java 或安装 MySQL。
+第一次运行建议用轻量版。React 负责抽牌和展示，Python 负责查牌意、组织提示词和调用模型。内置 SQLite 有 78 张塔罗牌和 34 张雷诺曼牌和 64 张易经牌。只运行塔罗应用时无需启动 Java 或安装 MySQL。
 
 ## 先跑起来
 
@@ -16,7 +16,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-打开 [牌语](http://127.0.0.1:4173) 和 [健康检查](http://127.0.0.1:4173/api/health)。轻量版正常时应有 knowledge.driver 为 sqlite、available 为 true、cards 为 114。llm.configured 只代表填了密钥。抽一张牌并点击解读，才能确认供应商、余额和模型权限可用。
+打开 [牌语](http://127.0.0.1:4173) 和 [健康检查](http://127.0.0.1:4173/api/health)。轻量版正常时应有 knowledge.driver 为 sqlite、available 为 true、cards 为 176。llm.configured 只代表填了密钥。抽一张牌并点击解读，才能确认供应商、余额和模型权限可用。
 
 [Docker 部署、升级和排错](deploy/README.md) 介绍完整版、旧项目迁移、日志和数据卷。原有前端的 WorkBuddy 云端公开配置和统计脚本保留，游客档案和聊天保存在浏览器。登录及云端同步依赖原云项目的设置。清除站点数据会丢失本机记录。
 
@@ -171,7 +171,7 @@ npm run dev -- --host 127.0.0.1
 - 易经独立国风界面、六十四卦图鉴、上/下卦和六爻、大象传、单卦与三卦。三卦是现代「处境 / 关键 / 行动」牌阵，不是传统起卦得到的本卦、互卦、变卦。不推定动爻或正逆位。
 - 牌面由用户提供的 ZIP 原图转为 WebP，原始设计及文字不修改。导入工具校验全部 64 个文件名与六爻编码（自下而上）、编号、上下卦映射。
 - 古典资料来自用户 gallery.html 及数据表中的大象传，按今本卦序参考 [中国哲学书电子化计划《周易》](https://ctext.org/book-of-changes/zh)、[维基文库《周易》卦序](https://zh.wikisource.org/zh-hans/周易) 和 [国家图书馆《周易》导读](https://www.nlc.cn/upload/attachments/2023-12-01/0932c8ff.pdf)。本项目单独维护的 64 条卦辞/彖传义旨为现代概述而非逐字原典；256 条爱情、工作、资源与选择等释义及 10 组卦间对照是原创建议，不用于事实或吉凶预测。
-- 重新导入原始图片：`python tools/import_iching.py`（需 FFmpeg 与原 ZIP）；改写知识后依次执行 `python tools/build_iching_kb.py`、`python tools/build_sqlite_kb.py`。已有 MySQL 卷备份后导入 `deploy/kb_iching.sql`；空卷自动执行。注意原有完整牌库共 178 张。
+- 重新导入原始图片：`python tools/import_iching.py`（需 FFmpeg 与原 ZIP）；改写知识后依次执行 `python tools/build_iching_kb.py`、`python tools/build_sqlite_kb.py`。已有 MySQL 卷备份后导入 `deploy/kb_iching.sql`；空卷自动执行。注意原有完整牌库共 176 张。
 - 知识库和 Agent API 需与前端同时更新，不能只部署 dist。前端回归：`npm test --prefix frontend`；离线知识库和报告验收：`python -m unittest agent.tests.test_iching agent.tests.test_kb_depth agent.tests.test_intent agent.tests.test_report`。
 
 
@@ -184,3 +184,8 @@ npm run dev -- --host 127.0.0.1
 - 查看报表：轻量版 `docker compose exec shike python -m agent.app.usage --days 7`；完整版 `docker compose -f docker-compose.full.yml exec agent python -m agent.app.usage --days 7`。按日、模型、计量来源、状态、币种输出 Token、已配置价格估算费用及拦截次数。
 - 可选 `/api/admin/usage?days=7`：须服务端独立 `LLM_ADMIN_TOKEN`（至少32字符），Authorization Bearer 校验。默认关闭；仅本机或 HTTPS 下使用，不要在 HTTP 公网或前端配置中传管理密钥。
 - 公开接口仍是匿名服务，IP 限流不能替代账户级配额或防分布式 DDoS，商业化前应增加登录、网关/WAF 和支付权益。
+## Windows 一键发布
+
+在本机 main 分支上双击 `publish.cmd`，或运行 `python tools/publish.py "提交说明"`。新增文件先用 git add 选定，已跟踪文件的改动会自动暂存。发布前检查暂存内容、常见密钥格式、Python 和 npm 依赖漏洞、前后端测试、构建与知识库。通过后提交并推送 origin/main，再用同一提交构建轻量版镜像。失败后可重新运行。发布会保留服务器原有配置备份，健康检查失败时恢复前一版。
+
+本机需要 Git for Windows、Python 3.12、Node.js 22、GitHub 推送权限及 .tools 下的 tarot-host 和 tarot-release。私钥仅供本机使用。服务器通过受限 SSH 命令运行 /opt/tarot-releases/publish.sh，更新服务端脚本时需单独安装。发布目录保留历史包和镜像，需定期检查磁盘空间。
