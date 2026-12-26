@@ -33,11 +33,13 @@ def git(*args):
 
 def check_files():
     run("git", "diff", "--cached", "--check")
+    run("git", "fetch", "origin", "main")
+    run("git", "merge-base", "--is-ancestor", "origin/main", "HEAD")
     for name in git("ls-files", "--cached").splitlines():
         path = Path(name)
         if path.name == ".env" or path.suffix in {".pem", ".key", ".p12", ".log"}:
             sys.exit(f"禁止发布敏感文件 {name}")
-    for name in git("diff", "--cached", "--name-only", "--diff-filter=ACMR").splitlines():
+    for name in git("diff", "--cached", "origin/main", "--name-only", "--diff-filter=ACMR").splitlines():
         if SECRET.search(subprocess.check_output(["git", "show", ":" + name])):
             sys.exit(f"疑似密钥，请检查 {name}")
 

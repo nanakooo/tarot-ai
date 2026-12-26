@@ -21,7 +21,15 @@ compose=(docker compose -p tarot-ui-v5 -f docker-compose.yml -f compose.override
 old=$("${compose[@]}" ps -q shike)
 test -n "$old"
 image=tarot-ai:release-$revision
-docker build -t "$image" -f "$dir/source/deploy/Dockerfile.lite" "$dir/source"
+dockerfile="$dir/source/deploy/Dockerfile.lite"
+if [[ -d "$store/wheels" && -f "$store/wheels.sha256" ]] &&
+    [[ $(sha256sum "$dir/source/agent/requirements.txt" | cut -d' ' -f1) == "$(cat "$store/wheels.sha256")" ]]; then
+  cp -r "$store/wheels" "$dir/source/"
+  printf '\n!wheels/\n!wheels/**\n' >> "$dir/source/.dockerignore"
+  dockerfile="$dir/source/deploy/Dockerfile.offline"
+  sed 's|^RUN pip install .*|RUN --mount=type=bind,source=wheels,target=/wheels pip install --no-index --find-links=/wheels -r requirements.txt|' "$dir/source/deploy/Dockerfile.lite" > "$dockerfile"
+fi
+docker build -t "$image" -f "$dockerfile" "$dir/source"
 docker run --rm --entrypoint python "$image" -c 'import preview_app.main,sqlite3; db=sqlite3.connect("preview_app/data/tarot_kb.db"); assert db.execute("pragma integrity_check").fetchone()[0]=="ok"'
 docker inspect -f '{{.Image}}' "$old" > "$dir/previous-image"
 cp compose.override.yml "$dir/previous.yml"
